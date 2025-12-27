@@ -11,7 +11,6 @@ package com.github.adrian99.javainsim.internal.insim.packets.requests.builders.h
 import com.github.adrian99.javainsim.api.insim.InSimConnection;
 import com.github.adrian99.javainsim.api.insim.packets.SmallPacket;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
-import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.SingleTinyPacketRequestBuilder;
 
 /**
  * Builder for {@link SmallPacket} request.
@@ -31,15 +30,15 @@ public class SmallPacketRequestBuilder {
      * Option to choose if packet should contain the current time
      * @return packet request builder
      */
-    public SingleTinyPacketRequestBuilder<SmallPacket> forCurrentTime() {
-        return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.GTH);
+    public TinyPacketRequest.SingleBuilder<SmallPacket> forCurrentTime() {
+        return new TinyPacketRequest.SingleBuilder<>(inSimConnection, TinySubtypes.GTH);
     }
 
     /**
      * Option to choose if packet should contain the allowed cars
      * @return packet request builder
      */
-    public SingleTinyPacketRequestBuilder<SmallPacket> forAllowedCars() {
-        return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.ALC);
+    public TinyPacketRequest.SingleBuilder<SmallPacket> forAllowedCars() {
+        return new TinyPacketRequest.SingleBuilder<>(inSimConnection, TinySubtypes.ALC);
     }
 }

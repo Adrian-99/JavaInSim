@@ -12,13 +12,13 @@ import com.github.adrian99.javainsim.api.common.flags.Flags;
 import com.github.adrian99.javainsim.api.insim.InSimConnection;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.flags.NcnFlag;
+import com.github.adrian99.javainsim.api.insim.packets.requests.TinyPacketRequest;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
 import com.github.adrian99.javainsim.internal.common.util.PacketDataBytes;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Array;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Byte;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Char;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
-import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.SingleTinyPacketRequestBuilder;
 import com.github.adrian99.javainsim.internal.insim.packets.base.RequestablePacket;
 
 /**
@@ -103,7 +103,7 @@ public class NcnPacket extends AbstractPacket implements RequestablePacket {
      * @param inSimConnection InSim connection to request packet from
      * @return packet request builder
      */
-    public static SingleTinyPacketRequestBuilder<NcnPacket> request(InSimConnection inSimConnection) {
-        return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.NCN);
+    public static TinyPacketRequest.SingleBuilder<NcnPacket> request(InSimConnection inSimConnection) {
+        return new TinyPacketRequest.SingleBuilder<>(inSimConnection, TinySubtypes.NCN);
     }
 }

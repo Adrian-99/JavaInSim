@@ -12,7 +12,6 @@ import com.github.adrian99.javainsim.api.insim.PacketListener;
 import com.github.adrian99.javainsim.api.insim.packets.SmallPacket;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.small.SmallRequestingSubtype;
-import com.github.adrian99.javainsim.internal.insim.packets.base.InstructionPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.RequestablePacket;
 import com.github.adrian99.javainsim.internal.insim.packets.requests.AbstractPacketRequest;
 import org.slf4j.LoggerFactory;
@@ -20,10 +19,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Packet request where {@link SmallPacket} serves as a request packet.
  */
-public class SmallPacketRequest<T extends RequestablePacket> extends AbstractPacketRequest<T> {
-    private final SmallRequestingSubtype<T> smallSubtype;
-    private final long unsignedValue;
-
+public class SmallPacketRequest<T extends RequestablePacket> extends AbstractPacketRequest<SmallPacket, T> {
     /**
      * Creates packet request.
      * @param smallSubtype subtype to be used in request packet
@@ -37,17 +33,11 @@ public class SmallPacketRequest<T extends RequestablePacket> extends AbstractPac
                               long timeoutMillis) {
         super(
                 LoggerFactory.getLogger(SmallPacketRequest.class),
+                reqI -> new SmallPacket(reqI, smallSubtype, unsignedValue),
                 PacketType.fromPacketClass(smallSubtype.getRequestingPacketClass()),
                 smallSubtype.isSinglePacketResponse(),
                 callback,
                 timeoutMillis
         );
-        this.smallSubtype = smallSubtype;
-        this.unsignedValue = unsignedValue;
-    }
-
-    @Override
-    protected InstructionPacket createRequestPacket(short reqI) {
-        return new SmallPacket(reqI, smallSubtype, unsignedValue);
     }
 }

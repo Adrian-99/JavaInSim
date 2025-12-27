@@ -19,7 +19,6 @@ import com.github.adrian99.javainsim.internal.insim.packets.annotations.*;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Byte;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Float;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
-import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.SingleTinyPacketRequestBuilder;
 import com.github.adrian99.javainsim.internal.insim.packets.base.RequestablePacket;
 
 /**
@@ -184,7 +183,7 @@ public class StaPacket extends AbstractPacket implements RequestablePacket {
      * @param inSimConnection InSim connection to request packet from
      * @return packet request builder
      */
-    public static SingleTinyPacketRequestBuilder<StaPacket> request(InSimConnection inSimConnection) {
-        return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.SST);
+    public static TinyPacketRequest.SingleBuilder<StaPacket> request(InSimConnection inSimConnection) {
+        return new TinyPacketRequest.SingleBuilder<>(inSimConnection, TinySubtypes.SST);
     }
 }

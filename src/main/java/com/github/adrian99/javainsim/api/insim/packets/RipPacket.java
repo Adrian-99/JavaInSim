@@ -20,6 +20,7 @@ import com.github.adrian99.javainsim.internal.insim.packets.annotations.Array;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Byte;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Char;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Unsigned;
+import com.github.adrian99.javainsim.internal.insim.packets.base.InfoRequestPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.InstructionPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.exceptions.PacketValidationException;
 import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.RipPacketRequestBuilder;
@@ -33,7 +34,7 @@ import com.github.adrian99.javainsim.internal.insim.packets.base.RequestablePack
  *  with this packet. Replay positions and lengths are specified in hundredths of a second.
  *  LFS will reply with another {@link RipPacket} when the request is completed.
  */
-public class RipPacket extends AbstractPacket implements InstructionPacket, RequestablePacket {
+public class RipPacket extends AbstractPacket implements InfoRequestPacket, RequestablePacket {
     @Byte
     private final RipErrorCode error;
     @Byte

@@ -97,7 +97,7 @@ public class PacketRequests implements Closeable {
      */
     public void cancelAllRecurringPacketRequests() throws IOException {
         for (var packetRequest : pendingPacketRequests) {
-            if (packetRequest instanceof RecurringPacketRequest<?> recurringPacketRequest && !recurringPacketRequest.isTimedOut()) {
+            if (packetRequest instanceof RecurringPacketRequest<?, ?> recurringPacketRequest && !recurringPacketRequest.isTimedOut()) {
                 recurringPacketRequest.getActiveSubscription().cancel();
             }
         }

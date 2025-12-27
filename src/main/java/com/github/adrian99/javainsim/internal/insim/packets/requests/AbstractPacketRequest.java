@@ -11,6 +11,7 @@ package com.github.adrian99.javainsim.internal.insim.packets.requests;
 import com.github.adrian99.javainsim.api.insim.InSimConnection;
 import com.github.adrian99.javainsim.internal.common.util.LoggerUtils;
 import com.github.adrian99.javainsim.internal.insim.packets.base.InfoPacket;
+import com.github.adrian99.javainsim.internal.insim.packets.base.InfoRequestPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.InstructionPacket;
 import org.slf4j.Logger;
 import com.github.adrian99.javainsim.api.insim.PacketListener;
@@ -22,15 +23,17 @@ import java.time.temporal.ChronoUnit;
 
 /**
  * This class provides basic implementations of methods from {@link PacketRequest} interface.
- * @param <T> type of packet this request describes
+ * @param <U> type of packet this request describes
  */
-public abstract class AbstractPacketRequest<T extends RequestablePacket> implements PacketRequest {
+public abstract class AbstractPacketRequest<T extends InfoRequestPacket, U extends RequestablePacket>
+        implements PacketRequest {
     private final Logger logger;
+    private final RequestPacketCreator<T> requestPacketCreator;
     private final PacketType requestedPacketType;
     private final boolean singlePacketResponse;
-    private final PacketListener<T> callback;
+    private final PacketListener<U> callback;
     private final long timoutMillis;
-    private InstructionPacket requestPacket;
+    private InfoRequestPacket requestPacket;
     private LocalDateTime lastUpdate;
 
     /**
@@ -42,11 +45,13 @@ public abstract class AbstractPacketRequest<T extends RequestablePacket> impleme
      * @param timeoutMillis period of time (in milliseconds) after which packet request should be considered timed out
      */
     protected AbstractPacketRequest(Logger logger,
+                                    RequestPacketCreator<T> requestPacketCreator,
                                     PacketType requestedPacketType,
                                     boolean singlePacketResponse,
-                                    PacketListener<T> callback,
+                                    PacketListener<U> callback,
                                     long timeoutMillis) {
         this.logger = logger;
+        this.requestPacketCreator = requestPacketCreator;
         this.requestedPacketType = requestedPacketType;
         this.singlePacketResponse = singlePacketResponse;
         this.callback = callback;
@@ -54,16 +59,9 @@ public abstract class AbstractPacketRequest<T extends RequestablePacket> impleme
         lastUpdate = LocalDateTime.now();
     }
 
-    /**
-     * Creates packet that serves as a request.
-     * @param reqI reqI value to be used by request packet
-     * @return created request packet
-     */
-    protected abstract InstructionPacket createRequestPacket(short reqI);
-
     @Override
     public void assignReqI(short reqI) {
-        requestPacket = createRequestPacket(reqI);
+        requestPacket = requestPacketCreator.create(reqI);
     }
 
     @Override
@@ -82,7 +80,7 @@ public abstract class AbstractPacketRequest<T extends RequestablePacket> impleme
         if (matches(receivedPacket.getType(), receivedPacket.getReqI())) {
             try {
                 logger.debug("Requested packet received");
-                callback.onPacketReceived(inSimConnection, (T) receivedPacket);
+                callback.onPacketReceived(inSimConnection, (U) receivedPacket);
             } catch (Exception exception) {
                 logger.error("Error occurred in packet request callback: {}", exception.getMessage());
                 LoggerUtils.logStacktrace(logger, "packet request callback", exception);

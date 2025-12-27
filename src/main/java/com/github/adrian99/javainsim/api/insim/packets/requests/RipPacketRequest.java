@@ -8,7 +8,6 @@
 
 package com.github.adrian99.javainsim.api.insim.packets.requests;
 
-import com.github.adrian99.javainsim.internal.insim.packets.base.InstructionPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.requests.AbstractPacketRequest;
 import org.slf4j.LoggerFactory;
 import com.github.adrian99.javainsim.api.insim.PacketListener;
@@ -19,9 +18,7 @@ import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
  * Packet request where {@link RipPacket} serves as a request packet. Only {@link RipPacket}
  * can be requested this way.
  */
-public class RipPacketRequest extends AbstractPacketRequest<RipPacket> {
-    private final RipPacket requestPacket;
-
+public class RipPacketRequest extends AbstractPacketRequest<RipPacket, RipPacket> {
     /**
      * Creates packet request.
      * @param requestPacket packet that serves as a request
@@ -29,13 +26,16 @@ public class RipPacketRequest extends AbstractPacketRequest<RipPacket> {
      * @param timeoutMillis period of time (in milliseconds) after which packet request should be considered timed out
      */
     public RipPacketRequest(RipPacket requestPacket, PacketListener<RipPacket> callback, long timeoutMillis) {
-        super(LoggerFactory.getLogger(RipPacketRequest.class), PacketType.RIP, true, callback, timeoutMillis);
-        this.requestPacket = requestPacket;
-    }
-
-    @Override
-    protected InstructionPacket createRequestPacket(short reqI) {
-        requestPacket.setReqI(reqI);
-        return requestPacket;
+        super(
+                LoggerFactory.getLogger(RipPacketRequest.class),
+                reqI -> {
+                    requestPacket.setReqI(reqI);
+                    return requestPacket;
+                },
+                PacketType.RIP,
+                true,
+                callback,
+                timeoutMillis
+        );
     }
 }

@@ -8,11 +8,9 @@
 
 package com.github.adrian99.javainsim.internal.insim.packets.base;
 
-import com.github.adrian99.javainsim.api.insim.packets.TinyPacket;
-
 /**
  * This interface must be implemented by all packet classes that represent packets
- * which can be requested from LFS by sending appropriate {@link TinyPacket TinyPacket}.
+ * which can be requested from LFS by sending appropriate {@link InfoRequestPacket}.
  * This interface extends {@link InfoPacket} interface, therefore it is not necessary to implement
  * both of them while creating packet class.
  */

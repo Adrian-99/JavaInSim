@@ -1,0 +1,18 @@
+/*
+ * Copyright (c) 2025, Adrian-99
+ * All rights reserved.
+ *
+ * This source code is licensed under the BSD-style license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+package com.github.adrian99.javainsim.internal.insim.packets.base;
+
+/**
+ * This interface must be implemented by all packet classes that represent packets
+ * which can be used to request {@link RequestablePacket} from LFS.
+ * This interface extends {@link InstructionPacket} interface, therefore it is not necessary to implement
+ * both of them while creating packet class.
+ */
+public interface InfoRequestPacket extends InstructionPacket {
+}

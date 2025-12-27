@@ -8,6 +8,7 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
+import com.github.adrian99.javainsim.api.insim.packets.requests.TinyPacketRequest;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
 import com.github.adrian99.javainsim.internal.common.util.PacketDataBytes;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Byte;
@@ -24,7 +25,6 @@ import com.github.adrian99.javainsim.api.insim.packets.flags.CppFlag;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.RequestablePacket;
 import com.github.adrian99.javainsim.internal.insim.packets.exceptions.PacketValidationException;
-import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.SingleTinyPacketRequestBuilder;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketBuilder;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketValidator;
 
@@ -207,7 +207,7 @@ public class CppPacket extends AbstractPacket implements InstructionPacket, Requ
      * @param inSimConnection InSim connection to request packet from
      * @return packet request builder
      */
-    public static SingleTinyPacketRequestBuilder<CppPacket> request(InSimConnection inSimConnection) {
-        return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.SCP);
+    public static TinyPacketRequest.SingleBuilder<CppPacket> request(InSimConnection inSimConnection) {
+        return new TinyPacketRequest.SingleBuilder<>(inSimConnection, TinySubtypes.SCP);
     }
 }

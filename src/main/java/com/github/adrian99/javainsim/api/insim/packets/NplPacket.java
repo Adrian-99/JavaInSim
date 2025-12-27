@@ -13,6 +13,7 @@ import com.github.adrian99.javainsim.api.common.structures.Car;
 import com.github.adrian99.javainsim.api.insim.InSimConnection;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.flags.*;
+import com.github.adrian99.javainsim.api.insim.packets.requests.TinyPacketRequest;
 import com.github.adrian99.javainsim.api.insim.packets.structures.Tyres;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
 import com.github.adrian99.javainsim.internal.common.util.PacketDataBytes;
@@ -20,7 +21,6 @@ import com.github.adrian99.javainsim.internal.insim.packets.annotations.Array;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Byte;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Char;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Word;
-import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.TinyPacketRequestBuilder;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.RequestablePacket;
 
@@ -245,7 +245,7 @@ public class NplPacket extends AbstractPacket implements RequestablePacket {
      * @param inSimConnection InSim connection to request packet from
      * @return packet request builder
      */
-    public static TinyPacketRequestBuilder<NplPacket> request(InSimConnection inSimConnection) {
-        return new TinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.NPL);
+    public static TinyPacketRequest.Builder<NplPacket> request(InSimConnection inSimConnection) {
+        return new TinyPacketRequest.Builder<>(inSimConnection, TinySubtypes.NPL);
     }
 }

@@ -12,6 +12,7 @@ import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.ttc.TtcSubtype;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Byte;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
+import com.github.adrian99.javainsim.internal.insim.packets.base.InfoRequestPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.InstructionPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.exceptions.PacketValidationException;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketBuilder;
@@ -20,7 +21,7 @@ import com.github.adrian99.javainsim.internal.insim.packets.util.PacketValidator
 /**
  * General purpose 8 byte packet (Target To Connection).
  */
-public class TtcPacket extends AbstractPacket implements InstructionPacket {
+public class TtcPacket extends AbstractPacket implements InfoRequestPacket {
     @Byte
     private final TtcSubtype subT;
     @Byte

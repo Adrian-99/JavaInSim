@@ -11,11 +11,11 @@ package com.github.adrian99.javainsim.internal.insim.packets.requests.builders.h
 import com.github.adrian99.javainsim.api.insim.InSimConnection;
 import com.github.adrian99.javainsim.api.insim.packets.AxmPacket;
 import com.github.adrian99.javainsim.api.insim.packets.TtcPacket;
+import com.github.adrian99.javainsim.api.insim.packets.requests.RecurringTtcPacketRequest;
+import com.github.adrian99.javainsim.api.insim.packets.requests.TinyPacketRequest;
+import com.github.adrian99.javainsim.api.insim.packets.requests.TtcPacketRequest;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.ttc.TtcSubtypes;
-import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.TtcPacketRequestBuilder;
-import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.RecurringTtcPacketRequestBuilder;
-import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.TinyPacketRequestBuilder;
 
 /**
  * Builder for {@link AxmPacket} request.
@@ -35,8 +35,8 @@ public class AxmPacketRequestBuilder {
      * Option to choose if {@link AxmPacket} should contain information about all layout objects.
      * @return packet request builder
      */
-    public TinyPacketRequestBuilder<AxmPacket> forAllLayoutObjects() {
-        return new TinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.AXM);
+    public TinyPacketRequest.Builder<AxmPacket> forAllLayoutObjects() {
+        return new TinyPacketRequest.Builder<>(inSimConnection, TinySubtypes.AXM);
     }
 
     /**
@@ -51,7 +51,7 @@ public class AxmPacketRequestBuilder {
     /**
      * Builder for {@link AxmPacket} request for connection layout editor selection.
      */
-    public static class ConnectionLayoutEditorSelection extends TtcPacketRequestBuilder<AxmPacket> {
+    public static class ConnectionLayoutEditorSelection extends TtcPacketRequest.Builder<AxmPacket> {
         private final int ucid;
 
         /**
@@ -68,8 +68,8 @@ public class AxmPacketRequestBuilder {
          * Option to choose if {@link AxmPacket} should be automatically sent every time layout editor selection changes
          * @return packet request builder
          */
-        public RecurringTtcPacketRequestBuilder<AxmPacket> forEverySelectionChange() {
-            return new RecurringTtcPacketRequestBuilder<>(
+        public RecurringTtcPacketRequest.Builder<AxmPacket> forEverySelectionChange() {
+            return new RecurringTtcPacketRequest.Builder<>(
                     inSimConnection,
                     TtcSubtypes.SEL_START,
                     ucid,

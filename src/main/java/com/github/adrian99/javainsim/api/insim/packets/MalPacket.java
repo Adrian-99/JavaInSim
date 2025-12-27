@@ -10,6 +10,7 @@ package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.InSimConnection;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
+import com.github.adrian99.javainsim.api.insim.packets.requests.TinyPacketRequest;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
 import com.github.adrian99.javainsim.internal.common.util.PacketDataBytes;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Array;
@@ -18,7 +19,6 @@ import com.github.adrian99.javainsim.internal.insim.packets.annotations.Unsigned
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.InstructionPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.exceptions.PacketValidationException;
-import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.SingleTinyPacketRequestBuilder;
 import com.github.adrian99.javainsim.internal.insim.packets.structures.ModSkinId;
 import com.github.adrian99.javainsim.internal.insim.packets.util.Constants;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketBuilder;
@@ -106,7 +106,7 @@ public class MalPacket extends AbstractPacket implements InstructionPacket, Requ
      * @param inSimConnection InSim connection to request packet from
      * @return packet request builder
      */
-    public static SingleTinyPacketRequestBuilder<MalPacket> request(InSimConnection inSimConnection) {
-        return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.MAL);
+    public static TinyPacketRequest.SingleBuilder<MalPacket> request(InSimConnection inSimConnection) {
+        return new TinyPacketRequest.SingleBuilder<>(inSimConnection, TinySubtypes.MAL);
     }
 }

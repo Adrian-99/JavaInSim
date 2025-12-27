@@ -23,11 +23,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static com.github.adrian99.javainsim.testutil.TestUtils.byteToShort;
 
-class SingleTinyPacketRequestBuilderTest {
+class TinyPacketRequest.SingleBuilderTest {
     @Test
     void asCompletableFuture() throws IOException, ExecutionException, InterruptedException {
         var inSimConnectionMock = new MockedInSimConnection();
-        var packetCompletableFuture = new SingleTinyPacketRequestBuilder<>(inSimConnectionMock, TinySubtypes.GTH)
+        var packetCompletableFuture = new TinyPacketRequest.SingleBuilder<>(inSimConnectionMock, TinySubtypes.GTH)
                 .asCompletableFuture();
 
         var requestPacketBytes = inSimConnectionMock.assertAndPopSentPacketBytes();

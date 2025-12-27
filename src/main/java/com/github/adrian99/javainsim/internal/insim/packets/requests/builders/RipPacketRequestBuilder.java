@@ -20,7 +20,7 @@ import java.io.IOException;
  * Builder of packet request where {@link RipPacket} serves as a request. Only {@link RipPacket}
  * can be requested this way.
  */
-public class RipPacketRequestBuilder extends SingleTinyPacketRequestBuilder<RipPacket> {
+public class RipPacketRequestBuilder extends TinyPacketRequestBuilder<T> implements com.github.adrian99.javainsim.internal.insim.packets.requests.builders.base.SinglePacketRequestBuilder<RipPacket> {
     private RipPacket ripPacket;
 
     /**

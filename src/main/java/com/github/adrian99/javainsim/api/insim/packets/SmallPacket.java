@@ -22,7 +22,7 @@ import com.github.adrian99.javainsim.internal.common.util.PacketDataBytes;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Byte;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Unsigned;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
-import com.github.adrian99.javainsim.internal.insim.packets.base.InstructionPacket;
+import com.github.adrian99.javainsim.internal.insim.packets.base.InfoRequestPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.exceptions.PacketValidationException;
 import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.helpers.SmallPacketRequestBuilder;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketBuilder;
@@ -34,7 +34,7 @@ import java.util.Optional;
 /**
  * General purpose 8 byte packet.
  */
-public class SmallPacket extends AbstractPacket implements InstructionPacket, RequestablePacket {
+public class SmallPacket extends AbstractPacket implements InfoRequestPacket, RequestablePacket {
     @Byte
     private final SmallSubtype subT;
     @Unsigned
