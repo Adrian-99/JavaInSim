@@ -34,10 +34,11 @@ public class CscPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates car state change packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public CscPacket(PacketDataBytes packetDataBytes) {
-        super(20, PacketType.CSC, 0);
+    public CscPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(20, PacketType.CSC, reqI);
         plid = packetDataBytes.readByte();
         packetDataBytes.skipZeroByte();
         cscAction = CscAction.fromOrdinal(packetDataBytes.readByte());

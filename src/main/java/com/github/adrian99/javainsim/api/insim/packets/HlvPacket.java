@@ -36,10 +36,11 @@ public class HlvPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates hot lap validity packet.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public HlvPacket(PacketDataBytes packetDataBytes) {
-        super(16, PacketType.HLV, 0);
+    public HlvPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(16, PacketType.HLV, reqI);
         plid = packetDataBytes.readByte();
         hlvc = Hlvc.fromOrdinal(packetDataBytes.readByte());
         packetDataBytes.skipZeroByte();

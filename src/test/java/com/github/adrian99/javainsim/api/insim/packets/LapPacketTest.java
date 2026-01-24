@@ -8,7 +8,7 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
@@ -18,39 +18,35 @@ import com.github.adrian99.javainsim.api.insim.packets.flags.PlayerFlag;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class LapPacketTest {
+class LapPacketTest extends AbstractPacketTest {
     @Test
     void readLapPacket() {
-        var headerBytes = new byte[] { 5, 24, 0 };
-        var dataBytes = new byte[] {
-                15, -12, -35, 0, 0, -15, 125, 3, 0, 4, 0, -111, 0, 0, 5, 1,
-                115
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(17, PacketType.LAP, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof LapPacket);
-
-        var castedReadPacket = (LapPacket) readPacket;
-
-        assertPacketHeaderEquals(20, PacketType.LAP, 0, castedReadPacket);
-        assertEquals(15, castedReadPacket.getPlid());
-        assertEquals(56820, castedReadPacket.getLTime());
-        assertEquals(228849, castedReadPacket.getETime());
-        assertEquals(4, castedReadPacket.getLapsDone());
-        AssertionUtils.assertFlagsEqual(
-                PlayerFlag.class,
-                Set.of(PlayerFlag.LEFTSIDE, PlayerFlag.SHIFTER, PlayerFlag.AXIS_CLUTCH),
-                castedReadPacket.getFlags()
+        testInfoPacket(
+                LapPacket.class,
+                PacketType.LAP,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(-111, 0, 0, 5)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue()),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getLTime());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getETime());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getLapsDone());
+                    AssertionUtils.assertFlagsEqual(
+                            PlayerFlag.class,
+                            Set.of(PlayerFlag.LEFTSIDE, PlayerFlag.SHIFTER, PlayerFlag.AXIS_CLUTCH),
+                            packet.getFlags()
+                    );
+                    assertEquals(PenaltyValue.PLUS_30_S, packet.getPenalty());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumStops());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getFuel200());
+                }
         );
-        assertEquals(PenaltyValue.PLUS_30_S, castedReadPacket.getPenalty());
-        assertEquals(1, castedReadPacket.getNumStops());
-        assertEquals(115, castedReadPacket.getFuel200());
     }
 }

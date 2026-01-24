@@ -8,32 +8,26 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.enums.ViewIdentifier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class CchPacketTest {
+class CchPacketTest extends AbstractPacketTest {
     @Test
     void readCchPacket() {
-        var headerBytes = new byte[] { 2, 29, 0 };
-        var dataBytes = new byte[] { 11, 1, 0, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.CCH, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof CchPacket);
-
-        var castedReadPacket = (CchPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.CCH, 0, castedReadPacket);
-        assertEquals(11, castedReadPacket.getPlid());
-        assertEquals(ViewIdentifier.HELI, castedReadPacket.getCamera());
+        testInfoPacket(
+                CchPacket.class,
+                PacketType.CCH,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(1, 0, 0, 0),
+                (castedReadPacket, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getPlid());
+                    assertEquals(ViewIdentifier.HELI, castedReadPacket.getCamera());
+                }
+        );
     }
 }

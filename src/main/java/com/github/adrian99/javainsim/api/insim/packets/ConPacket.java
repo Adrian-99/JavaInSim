@@ -34,10 +34,11 @@ public class ConPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates contact packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public ConPacket(PacketDataBytes packetDataBytes) {
-        super(40, PacketType.CON, 0);
+    public ConPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(40, PacketType.CON, reqI);
         packetDataBytes.skipZeroByte();
         spClose = packetDataBytes.readWord();
         time = packetDataBytes.readWord();

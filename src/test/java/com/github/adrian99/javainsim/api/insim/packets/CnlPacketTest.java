@@ -8,33 +8,29 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.LeaveReason;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class CnlPacketTest {
+class CnlPacketTest extends AbstractPacketTest {
     @Test
     void readCnlPacket() {
-        var headerBytes = new byte[] { 2, 19, 0 };
-        var dataBytes = new byte[] { 38, 3, 26, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.CNL, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof CnlPacket);
-
-        var castedReadPacket = (CnlPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.CNL, 0, castedReadPacket);
-        assertEquals(38, castedReadPacket.getUcid());
-        assertEquals(LeaveReason.KICKED, castedReadPacket.getReason());
-        assertEquals(26, castedReadPacket.getTotal());
+        testInfoPacket(
+                CnlPacket.class,
+                PacketType.CNL,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(3)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getUcid());
+                    assertEquals(LeaveReason.KICKED, packet.getReason());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getTotal());
+                }
+        );
     }
 }

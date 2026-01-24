@@ -9,106 +9,89 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.enums.*;
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class CimPacketTest {
+class CimPacketTest extends AbstractPacketTest {
     @Test
     void readCimPacket_withNormalMode() {
-        var headerBytes = new byte[] { 2, 64, 0 };
-        var dataBytes = new byte[] { 12, 0, 2, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.CIM, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof CimPacket);
-
-        var castedReadPacket = (CimPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.CIM, 0, castedReadPacket);
-        assertEquals(12, castedReadPacket.getUcid());
-        assertEquals(InterfaceMode.NORMAL, castedReadPacket.getMode());
-        assertTrue(castedReadPacket.getNormalSubmode().isPresent());
-        assertEquals(NormalInterfaceSubmode.WHEEL_DAMAGE, castedReadPacket.getNormalSubmode().get());
-        assertTrue(castedReadPacket.getGarageSubmode().isEmpty());
-        assertTrue(castedReadPacket.getShiftUSubmode().isEmpty());
-        assertEquals(ObjectType.NULL, castedReadPacket.getSelType());
+        testInfoPacket(
+                CimPacket.class,
+                PacketType.CIM,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0, 2, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getUcid());
+                    assertEquals(InterfaceMode.NORMAL, packet.getMode());
+                    assertTrue(packet.getNormalSubmode().isPresent());
+                    assertEquals(NormalInterfaceSubmode.WHEEL_DAMAGE, packet.getNormalSubmode().get());
+                    assertTrue(packet.getGarageSubmode().isEmpty());
+                    assertTrue(packet.getShiftUSubmode().isEmpty());
+                    assertEquals(ObjectType.NULL, packet.getSelType());
+                }
+        );
     }
 
     @Test
     void readCimPacket_withGarageMode() {
-        var headerBytes = new byte[] { 2, 64, 0 };
-        var dataBytes = new byte[] { 12, 3, 5, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.CIM, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof CimPacket);
-
-        var castedReadPacket = (CimPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.CIM, 0, castedReadPacket);
-        assertEquals(12, castedReadPacket.getUcid());
-        assertEquals(InterfaceMode.GARAGE, castedReadPacket.getMode());
-        assertTrue(castedReadPacket.getNormalSubmode().isEmpty());
-        assertTrue(castedReadPacket.getGarageSubmode().isPresent());
-        assertEquals(GarageInterfaceSubmode.DRIVE, castedReadPacket.getGarageSubmode().get());
-        assertTrue(castedReadPacket.getShiftUSubmode().isEmpty());
-        assertEquals(ObjectType.NULL, castedReadPacket.getSelType());
+        testInfoPacket(
+                CimPacket.class,
+                PacketType.CIM,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(3, 5, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getUcid());
+                    assertEquals(InterfaceMode.GARAGE, packet.getMode());
+                    assertTrue(packet.getNormalSubmode().isEmpty());
+                    assertTrue(packet.getGarageSubmode().isPresent());
+                    assertEquals(GarageInterfaceSubmode.DRIVE, packet.getGarageSubmode().get());
+                    assertTrue(packet.getShiftUSubmode().isEmpty());
+                    assertEquals(ObjectType.NULL, packet.getSelType());
+                }
+        );
     }
 
     @Test
     void readCimPacket_withShiftUMode() {
-        var headerBytes = new byte[] { 2, 64, 0 };
-        var dataBytes = new byte[] { 12, 6, 2, -118, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.CIM, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof CimPacket);
-
-        var castedReadPacket = (CimPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.CIM, 0, castedReadPacket);
-        assertEquals(12, castedReadPacket.getUcid());
-        assertEquals(InterfaceMode.SHIFTU, castedReadPacket.getMode());
-        assertTrue(castedReadPacket.getNormalSubmode().isEmpty());
-        assertTrue(castedReadPacket.getGarageSubmode().isEmpty());
-        assertTrue(castedReadPacket.getShiftUSubmode().isPresent());
-        assertEquals(ShiftUInterfaceSubmode.EDIT, castedReadPacket.getShiftUSubmode().get());
-        assertEquals(ObjectType.POST_RED, castedReadPacket.getSelType());
+        testInfoPacket(
+                CimPacket.class,
+                PacketType.CIM,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(6, 2, -118, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getUcid());
+                    assertEquals(InterfaceMode.SHIFTU, packet.getMode());
+                    assertTrue(packet.getNormalSubmode().isEmpty());
+                    assertTrue(packet.getGarageSubmode().isEmpty());
+                    assertTrue(packet.getShiftUSubmode().isPresent());
+                    assertEquals(ShiftUInterfaceSubmode.EDIT, packet.getShiftUSubmode().get());
+                    assertEquals(ObjectType.POST_RED, packet.getSelType());
+                }
+        );
     }
 
     @Test
     void readCimPacket_withOtherMode() {
-        var headerBytes = new byte[] { 2, 64, 0 };
-        var dataBytes = new byte[] { 12, 4, 0, 1, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.CIM, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof CimPacket);
-
-        var castedReadPacket = (CimPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.CIM, 0, castedReadPacket);
-        assertEquals(12, castedReadPacket.getUcid());
-        assertEquals(InterfaceMode.CAR_SELECT, castedReadPacket.getMode());
-        assertTrue(castedReadPacket.getNormalSubmode().isEmpty());
-        assertTrue(castedReadPacket.getGarageSubmode().isEmpty());
-        assertTrue(castedReadPacket.getShiftUSubmode().isEmpty());
-        assertEquals(ObjectType.NULL, castedReadPacket.getSelType());
+        testInfoPacket(
+                CimPacket.class,
+                PacketType.CIM,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(4, 0, 1, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getUcid());
+                    assertEquals(InterfaceMode.CAR_SELECT, packet.getMode());
+                    assertTrue(packet.getNormalSubmode().isEmpty());
+                    assertTrue(packet.getGarageSubmode().isEmpty());
+                    assertTrue(packet.getShiftUSubmode().isEmpty());
+                    assertEquals(ObjectType.NULL, packet.getSelType());
+                }
+        );
     }
 }

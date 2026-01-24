@@ -21,9 +21,9 @@ import java.lang.annotation.Target;
 @Target(ElementType.FIELD)
 public @interface Float {
     /**
-     * @return minimum allowed value, {@link java.lang.Float#MIN_VALUE} by default
+     * @return minimum allowed value, -{@link java.lang.Float#MAX_VALUE} by default
      */
-    float minValue() default java.lang.Float.MIN_VALUE;
+    float minValue() default -java.lang.Float.MAX_VALUE;
 
     /**
      * @return maximum allowed value, {@link java.lang.Float#MAX_VALUE} by default

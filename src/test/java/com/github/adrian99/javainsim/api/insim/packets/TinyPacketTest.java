@@ -9,41 +9,36 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
-import org.junit.jupiter.api.Assertions;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class TinyPacketTest {
+class TinyPacketTest extends AbstractPacketTest {
     @Test
     void createTinyPacket() {
-        var packet = new TinyPacket(150, TinySubtypes.NONE);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                1, 3, -106, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new TinyPacket(
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        TinySubtypes.NONE
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(1, 3)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(0)
+        );
     }
 
     @Test
     void readTinyPacket() {
-        var headerBytes = new byte[] { 1, 3, -112 };
-        var dataBytes = new byte[] { 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(1, PacketType.TINY, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(TinyPacket.class, readPacket);
-
-        var castedReadPacket = (TinyPacket) readPacket;
-
-        assertPacketHeaderEquals(4, PacketType.TINY, 144, castedReadPacket);
-        Assertions.assertEquals(TinySubtypes.NONE, castedReadPacket.getSubT());
+        testInfoPacket(
+                TinyPacket.class,
+                PacketType.TINY,
+                (builder, valuesProvider) ->
+                        builder.append(0),
+                (castedReadPacket, valuesProvider) ->
+                        assertEquals(TinySubtypes.NONE, castedReadPacket.getSubT())
+        );
     }
 }

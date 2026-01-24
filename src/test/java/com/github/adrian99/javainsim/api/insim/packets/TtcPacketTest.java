@@ -9,44 +9,51 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.ttc.TtcSubtypes;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class TtcPacketTest {
-
+class TtcPacketTest extends AbstractPacketTest {
     @Test
     void createTtcPacket_withReqI() {
-        var packet = new TtcPacket(
-                TtcSubtypes.NONE,
-                128,
-                129,
-                130,
-                131,
-                150
+        testInstructionPacket(
+                valuesProvider -> {
+                    var reqI = valuesProvider.byteValue().nextRandomPacketValue();
+                    return new TtcPacket(
+                            TtcSubtypes.NONE,
+                            valuesProvider.byteValue().nextRandomPacketValue(),
+                            valuesProvider.byteValue().nextRandomPacketValue(),
+                            valuesProvider.byteValue().nextRandomPacketValue(),
+                            valuesProvider.byteValue().nextRandomPacketValue(),
+                            reqI
+                    );
+                },
+                (builder, valuesProvider) ->
+                        builder.append(2, 61)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(0)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
         );
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 61, -106, 0, -128, -127, -126, -125
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
     }
 
     @Test
     void createTtcPacket_withoutReqI() {
-        var packet = new TtcPacket(
-                TtcSubtypes.NONE,
-                128,
-                129,
-                130,
-                131
+        testInstructionPacket(
+                valuesProvider -> new TtcPacket(
+                        TtcSubtypes.NONE,
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        valuesProvider.byteValue().nextRandomPacketValue()
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 61, 0, 0)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
         );
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 61, 0, 0, -128, -127, -126, -125
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
     }
 }

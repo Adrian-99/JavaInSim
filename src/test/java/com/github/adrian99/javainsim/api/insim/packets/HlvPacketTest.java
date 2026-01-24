@@ -8,42 +8,40 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
-import org.junit.jupiter.api.Assertions;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.Hlvc;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class HlvPacketTest {
+class HlvPacketTest extends AbstractPacketTest {
     @Test
     void readHlvPacket() {
-        var headerBytes = new byte[] { 4, 52, 0 };
-        var dataBytes = new byte[] {
-                38, 4, 0, -87, 26, 102, 97, 23, 15, -109, -128, -16, -22
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(13, PacketType.HLV, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof HlvPacket);
-
-        var castedReadPacket = (HlvPacket) readPacket;
-
-        assertPacketHeaderEquals(16, PacketType.HLV, 0, castedReadPacket);
-        assertEquals(38, castedReadPacket.getPlid());
-        assertEquals(Hlvc.SPEEDING, castedReadPacket.getHlvc());
-        assertEquals(6825, castedReadPacket.getTime());
-        Assertions.assertEquals(102, castedReadPacket.getC().getDirection());
-        Assertions.assertEquals(97, castedReadPacket.getC().getHeading());
-        Assertions.assertEquals(23, castedReadPacket.getC().getSpeed());
-        Assertions.assertEquals(15, castedReadPacket.getC().getZByte());
-        Assertions.assertEquals(-32621, castedReadPacket.getC().getX());
-        Assertions.assertEquals(-5392, castedReadPacket.getC().getY());
+        testInfoPacket(
+                HlvPacket.class,
+                PacketType.HLV,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(4, 0)
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.shortValue().nextRandomLfsValue())
+                                .append(valuesProvider.shortValue().nextRandomLfsValue()),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid());
+                    assertEquals(Hlvc.SPEEDING, packet.getHlvc());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getTime());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getDirection());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getHeading());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getSpeed());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getZByte());
+                    assertEquals(valuesProvider.shortValue().correspondingPacketValue(), packet.getC().getX());
+                    assertEquals(valuesProvider.shortValue().correspondingPacketValue(), packet.getC().getY());
+                }
+        );
     }
 }

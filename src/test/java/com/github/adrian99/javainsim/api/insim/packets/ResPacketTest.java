@@ -8,13 +8,13 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.common.enums.DefaultCar;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.flags.ConfirmationFlag;
 import com.github.adrian99.javainsim.api.insim.packets.flags.PlayerFlag;
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
 
 import java.io.IOException;
 import java.util.Set;
@@ -23,51 +23,57 @@ import static com.github.adrian99.javainsim.testutil.AssertionUtils.*;
 import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertFlagsEqual;
 import static org.junit.jupiter.api.Assertions.*;
 
-class ResPacketTest {
+class ResPacketTest extends AbstractPacketTest {
     @Test
     void readResPacket() {
-        var headerBytes = new byte[] { 21, 35, -112 };
-        var dataBytes = new byte[] {
-                39, 116, 104, 101, 95, 117, 115, 101, 114, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 94, 50, 85, 115, 101, 114, 94,
-                51, 78, 97, 109, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 85, 115, 114, 80, 108, 97, 116, 101, 76, 88, 52, 0, -72, 14, 32,
-                0, 30, -36, 0, 0, 0, 5, 65, 0, 34, 0, -111, 1, 3, 15, 45,
-                0
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(81, PacketType.RES, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(ResPacket.class, readPacket);
-
-        var castedReadPacket = (ResPacket) readPacket;
-
-        assertPacketHeaderEquals(84, PacketType.RES, 144, castedReadPacket);
-        assertEquals(39, castedReadPacket.getPlid());
-        assertEquals("the_user", castedReadPacket.getUName());
-        assertEquals("^2User^3Name", castedReadPacket.getPName());
-        assertEquals("UsrPlate", castedReadPacket.getPlate());
-        assertCarEquals(DefaultCar.LX4, castedReadPacket.getCar());
-        assertEquals(2100920, castedReadPacket.getTTime());
-        assertEquals(56350, castedReadPacket.getBTime());
-        assertEquals(5, castedReadPacket.getNumStops());
-        assertFlagsEqual(
-                ConfirmationFlag.class,
-                Set.of(ConfirmationFlag.MENTIONED, ConfirmationFlag.DID_NOT_PIT, ConfirmationFlag.DISQ),
-                castedReadPacket.getConfirm()
+        testInfoPacket(
+                ResPacket.class,
+                PacketType.RES,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(116, 104, 101, 95, 117, 115, 101, 114,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        94, 50, 85, 115, 101, 114, 94, 51,
+                                        78, 97, 109, 101, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        85, 115, 114, 80, 108, 97, 116, 101,
+                                        76, 88, 52, 0)
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(65, 0)
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(-111, 1)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue()),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid());
+                    assertEquals("the_user", packet.getUName());
+                    assertEquals("^2User^3Name", packet.getPName());
+                    assertEquals("UsrPlate", packet.getPlate());
+                    assertCarEquals(DefaultCar.LX4, packet.getCar());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getTTime());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getBTime());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumStops());
+                    assertFlagsEqual(
+                            ConfirmationFlag.class,
+                            Set.of(ConfirmationFlag.MENTIONED, ConfirmationFlag.DID_NOT_PIT, ConfirmationFlag.DISQ),
+                            packet.getConfirm()
+                    );
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getLapsDone());
+                    assertFlagsEqual(
+                            PlayerFlag.class,
+                            Set.of(PlayerFlag.LEFTSIDE, PlayerFlag.SHIFTER, PlayerFlag.AXIS_CLUTCH, PlayerFlag.INPITS),
+                            packet.getFlags()
+                    );
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getResultNum());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumRes());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getPSeconds());
+                }
         );
-        assertEquals(34, castedReadPacket.getLapsDone());
-        assertFlagsEqual(
-                PlayerFlag.class,
-                Set.of(PlayerFlag.LEFTSIDE, PlayerFlag.SHIFTER, PlayerFlag.AXIS_CLUTCH, PlayerFlag.INPITS),
-                castedReadPacket.getFlags()
-        );
-        assertEquals(3, castedReadPacket.getResultNum());
-        assertEquals(15, castedReadPacket.getNumRes());
-        assertEquals(45, castedReadPacket.getPSeconds());
     }
 
     @Test

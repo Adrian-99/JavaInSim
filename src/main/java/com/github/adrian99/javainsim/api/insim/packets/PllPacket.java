@@ -23,10 +23,11 @@ public class PllPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates player leave race packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public PllPacket(PacketDataBytes packetDataBytes) {
-        super(4, PacketType.PLL, 0);
+    public PllPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(4, PacketType.PLL, reqI);
         plid = packetDataBytes.readByte();
     }
 

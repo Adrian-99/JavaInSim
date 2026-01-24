@@ -8,20 +8,22 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.ViewIdentifier;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class SccPacketTest {
+class SccPacketTest extends AbstractPacketTest {
     @Test
     void createSccPacket() {
-        var packet = new SccPacket(25, ViewIdentifier.DRIVER);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 8, 0, 0, 25, 3, 0, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new SccPacket(
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        ViewIdentifier.DRIVER
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 8, 0, 0)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(3, 0, 0)
+        );
     }
 }

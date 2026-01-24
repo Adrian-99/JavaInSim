@@ -26,10 +26,11 @@ public class PsfPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates pit stop finished packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public PsfPacket(PacketDataBytes packetDataBytes) {
-        super(12, PacketType.PSF, 0);
+    public PsfPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(12, PacketType.PSF, reqI);
         plid = packetDataBytes.readByte();
         sTime = packetDataBytes.readUnsigned();
         packetDataBytes.skipZeroBytes(4);

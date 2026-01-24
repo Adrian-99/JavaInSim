@@ -8,7 +8,7 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
 import org.junit.jupiter.api.Test;
@@ -16,31 +16,23 @@ import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import java.io.IOException;
 
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 import static org.junit.jupiter.api.Assertions.*;
 
-class IsmPacketTest {
+class IsmPacketTest extends AbstractPacketTest {
     @Test
     void readIsmPacket() {
-        var headerBytes = new byte[] { 10, 10, -112 };
-        var dataBytes = new byte[] {
-                0, 1, 0, 0, 0, 69, 120, 97, 109, 112, 108, 101, 32, 76, 70, 83,
-                32, 83, 101, 114, 118, 101, 114, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(37, PacketType.ISM, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(IsmPacket.class, readPacket);
-
-        var castedReadPacket = (IsmPacket) readPacket;
-
-        assertPacketHeaderEquals(40, PacketType.ISM, 144, castedReadPacket);
-        assertTrue(castedReadPacket.isHost());
-        assertEquals("Example LFS Server", castedReadPacket.getHName());
+        testInfoPacket(
+                IsmPacket.class,
+                PacketType.ISM,
+                (builder, valuesProvider) ->
+                        builder.append(0, 1, 0, 0, 0, 69, 120, 97, 109, 112, 108, 101, 32, 76, 70, 83,
+                                32, 83, 101, 114, 118, 101, 114, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertTrue(packet.isHost());
+                    assertEquals("Example LFS Server", packet.getHName());
+                }
+        );
     }
 
     @Test

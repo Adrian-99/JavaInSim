@@ -10,17 +10,21 @@ package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.common.enums.DefaultCar;
 import com.github.adrian99.javainsim.api.common.flags.Flags;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class PlcPacketTest {
+class PlcPacketTest extends AbstractPacketTest {
     @Test
     void createPlcPacket() {
-        var packet = new PlcPacket(21, new Flags<>(DefaultCar.RB4, DefaultCar.FXO, DefaultCar.XRT));
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] { 3, 53, 0, 0, 21, 0, 0, 0, 28, 0, 0, 0 };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new PlcPacket(
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        new Flags<>(DefaultCar.RB4, DefaultCar.FXO, DefaultCar.XRT)
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(3, 53, 0, 0)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(0, 0, 0, 28, 0, 0, 0)
+        );
     }
 }

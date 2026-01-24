@@ -41,10 +41,11 @@ public class FinPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates finished race notification packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public FinPacket(PacketDataBytes packetDataBytes) {
-        super(20, PacketType.FIN, 0);
+    public FinPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(20, PacketType.FIN, reqI);
         plid = packetDataBytes.readByte();
         tTime = packetDataBytes.readUnsigned();
         bTime = packetDataBytes.readUnsigned();

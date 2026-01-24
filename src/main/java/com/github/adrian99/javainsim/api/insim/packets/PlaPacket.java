@@ -26,10 +26,11 @@ public class PlaPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates pit lane packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public PlaPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.PLA, 0);
+    public PlaPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.PLA, reqI);
         plid = packetDataBytes.readByte();
         fact = PitLaneFact.fromOrdinal(packetDataBytes.readByte());
         packetDataBytes.skipZeroBytes(3);

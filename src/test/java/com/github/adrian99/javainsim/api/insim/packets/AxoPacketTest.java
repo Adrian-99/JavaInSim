@@ -8,30 +8,22 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class AxoPacketTest {
+class AxoPacketTest extends AbstractPacketTest {
     @Test
     void readAxoPacket() {
-        var headerBytes = new byte[] { 1, 44, 0 };
-        var dataBytes = new byte[] { 36 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(1, PacketType.AXO, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof AxoPacket);
-
-        var castedReadPacket = (AxoPacket) readPacket;
-
-        assertPacketHeaderEquals(4, PacketType.AXO, 0, castedReadPacket);
-        assertEquals(36, castedReadPacket.getPlid());
+        testInfoPacket(
+                AxoPacket.class,
+                PacketType.AXO,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue()),
+                (packet, valuesProvider) ->
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid())
+        );
     }
 }

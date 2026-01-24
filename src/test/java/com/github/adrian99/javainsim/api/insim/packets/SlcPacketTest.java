@@ -8,7 +8,7 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
 import org.junit.jupiter.api.Test;
@@ -18,26 +18,21 @@ import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static com.github.adrian99.javainsim.testutil.AssertionUtils.*;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-class SlcPacketTest {
+class SlcPacketTest extends AbstractPacketTest {
     @Test
     void readSlcPacket() {
-        var headerBytes = new byte[] { 2, 62, -112 };
-        var dataBytes = new byte[] { 9, -63, 104, 74, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.SLC, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(SlcPacket.class, readPacket);
-
-        var castedReadPacket = (SlcPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.SLC, 144, castedReadPacket);
-        assertEquals(9, castedReadPacket.getUcid());
-        assertCarEquals("4A68C1", castedReadPacket.getCar());
+        testInfoPacket(
+                SlcPacket.class,
+                PacketType.SLC,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(-63, 104, 74, 0),
+                (castedReadPacket, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getUcid());
+                    assertCarEquals("4A68C1", castedReadPacket.getCar());
+                }
+        );
     }
 
     @Test

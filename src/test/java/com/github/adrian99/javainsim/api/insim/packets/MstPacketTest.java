@@ -8,24 +8,24 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class MstPacketTest {
-
+class MstPacketTest extends AbstractPacketTest {
     @Test
     void createMstPacket() {
-        var packet = new MstPacket("The test message to be sent");
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                17, 13, 0, 0, 84, 104, 101, 32, 116, 101, 115, 116, 32, 109, 101, 115,
-                115, 97, 103, 101, 32, 116, 111, 32, 98, 101, 32, 115, 101, 110, 116, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new MstPacket("The test message to be sent"),
+                (builder, valuesProvider) ->
+                        builder.append(17, 13, 0, 0, 84, 104, 101, 32,
+                                116, 101, 115, 116, 32, 109, 101, 115,
+                                115, 97, 103, 101, 32, 116, 111, 32,
+                                98, 101, 32, 115, 101, 110, 116, 0,
+                                0, 0, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0)
+        );
     }
 }

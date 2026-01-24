@@ -9,36 +9,51 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.structures.objectinfo.PositionObjectInfo;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.JrrAction;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class JrrPacketTest {
+class JrrPacketTest extends AbstractPacketTest {
     @Test
     void createJrrPacket() {
-        var packet = new JrrPacket(
-                16,
-                28,
-                JrrAction.SPAWN,
-                new PositionObjectInfo(-53, 954, 2, 221)
+        testInstructionPacket(
+                valuesProvider -> new JrrPacket(
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        JrrAction.SPAWN,
+                        new PositionObjectInfo(
+                                valuesProvider.shortValue().nextRandomPacketValue(),
+                                valuesProvider.shortValue().nextRandomPacketValue(),
+                                valuesProvider.byteValue().nextRandomPacketValue(),
+                                valuesProvider.byteValue().nextRandomPacketValue()
+                        )
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(4, 58, 0)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(1, 0, 0)
+                                .append(valuesProvider.shortValue().correspondingLfsValue())
+                                .append(valuesProvider.shortValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(-128, 0)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
         );
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                4, 58, 0, 16, 28, 1, 0, 0, -53, -1, -70, 3, 2, -128, 0, -35
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
     }
 
     @Test
     void createJrrPacket_withoutStartPos() {
-        var packet = new JrrPacket(16, 28, JrrAction.REJECT);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                4, 58, 0, 16, 28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new JrrPacket(
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        JrrAction.REJECT
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(4, 58, 0)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        );
     }
 }

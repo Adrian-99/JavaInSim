@@ -13,7 +13,9 @@ import com.github.adrian99.javainsim.internal.insim.packets.base.InstructionPack
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.enums.ViewIdentifier;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
+import com.github.adrian99.javainsim.internal.insim.packets.exceptions.PacketValidationException;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketBuilder;
+import com.github.adrian99.javainsim.internal.insim.packets.util.PacketValidator;
 
 /**
  * Set Car Camera - Simplified camera packet (not free view mode).
@@ -29,10 +31,11 @@ public class SccPacket extends AbstractPacket implements InstructionPacket {
      * @param viewPlid unique ID of player to view - set to 255 to leave unchanged
      * @param inGameCam camera - set to 255 ({@link ViewIdentifier#ANOTHER}) to leave unchanged
      */
-    public SccPacket(int viewPlid, ViewIdentifier inGameCam) {
+    public SccPacket(int viewPlid, ViewIdentifier inGameCam) throws PacketValidationException {
         super(8, PacketType.SCC, 0);
         this.viewPlid = (short) viewPlid;
         this.inGameCam = inGameCam;
+        PacketValidator.validate(this);
     }
 
     @Override

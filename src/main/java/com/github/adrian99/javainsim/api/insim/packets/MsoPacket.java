@@ -36,10 +36,11 @@ public class MsoPacket extends AbstractPacket implements InfoPacket {
     /**
      * Creates msg out packet. Constructor used only internally.
      * @param size packet size
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public MsoPacket(short size, PacketDataBytes packetDataBytes) {
-        super(size, PacketType.MSO, 0);
+    public MsoPacket(short size, short reqI, PacketDataBytes packetDataBytes) {
+        super(size, PacketType.MSO, reqI);
         packetDataBytes.skipZeroByte();
         ucid = packetDataBytes.readByte();
         plid = packetDataBytes.readByte();

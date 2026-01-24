@@ -8,34 +8,31 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.FlagType;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class FlgPacketTest {
+class FlgPacketTest extends AbstractPacketTest {
     @Test
     void readFlgPacket() {
-        var headerBytes = new byte[] { 2, 32, 0 };
-        var dataBytes = new byte[] { 19, 1, 2, 15, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.FLG, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof FlgPacket);
-
-        var castedReadPacket = (FlgPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.FLG, 0, castedReadPacket);
-        assertEquals(19, castedReadPacket.getPlid());
-        assertTrue(castedReadPacket.isOn());
-        assertEquals(FlagType.CAUSING_YELLOW, castedReadPacket.getFlag());
-        assertEquals(15, castedReadPacket.getCarBehind());
+        testInfoPacket(
+                FlgPacket.class,
+                PacketType.FLG,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(1, 2)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid());
+                    assertTrue(packet.isOn());
+                    assertEquals(FlagType.CAUSING_YELLOW, packet.getFlag());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getCarBehind());
+                }
+        );
     }
 }

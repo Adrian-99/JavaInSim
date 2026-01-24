@@ -34,10 +34,11 @@ public class AcrPacket extends AbstractPacket implements InfoPacket {
     /**
      * Creates admin command report packet. Constructor used only internally.
      * @param size packet size
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public AcrPacket(short size, PacketDataBytes packetDataBytes) {
-        super(size, PacketType.ACR, 0);
+    public AcrPacket(short size, short reqI, PacketDataBytes packetDataBytes) {
+        super(size, PacketType.ACR, reqI);
         packetDataBytes.skipZeroByte();
         ucid = packetDataBytes.readByte();
         isAdmin = packetDataBytes.readByte() != 0;

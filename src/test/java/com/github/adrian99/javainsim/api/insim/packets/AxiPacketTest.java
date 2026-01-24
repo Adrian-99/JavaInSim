@@ -8,7 +8,7 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
 import org.junit.jupiter.api.Test;
@@ -17,32 +17,33 @@ import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class AxiPacketTest {
+class AxiPacketTest extends AbstractPacketTest {
     @Test
     void readAxiPacket() {
-        var headerBytes = new byte[] { 10, 43, -112 };
-        var dataBytes = new byte[] {
-                0, -74, 22, -84, 5, 116, 101, 115, 116, 95, 108, 97, 121, 111, 117, 116,
-                95, 110, 97, 109, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(37, PacketType.AXI, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(AxiPacket.class, readPacket);
-
-        var castedReadPacket = (AxiPacket) readPacket;
-
-        assertPacketHeaderEquals(40, PacketType.AXI, 144, castedReadPacket);
-        assertEquals(182, castedReadPacket.getAXStart());
-        assertEquals(22, castedReadPacket.getNumCP());
-        assertEquals(1452, castedReadPacket.getNumO());
-        assertEquals("test_layout_name", castedReadPacket.getLName());
+        testInfoPacket(
+                AxiPacket.class,
+                PacketType.AXI,
+                (builder, valuesProvider) ->
+                        builder.append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(116, 101, 115, 116,
+                                        95, 108, 97, 121,
+                                        111, 117, 116, 95,
+                                        110, 97, 109, 101,
+                                        0, 0, 0, 0,
+                                        0, 0, 0, 0,
+                                        0, 0, 0, 0,
+                                        0, 0, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getAXStart());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumCP());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getNumO());
+                    assertEquals("test_layout_name", packet.getLName());
+                }
+        );
     }
 
     @Test

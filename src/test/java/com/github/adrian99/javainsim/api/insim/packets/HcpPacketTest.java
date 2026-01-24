@@ -10,29 +10,26 @@ package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.common.enums.DefaultCar;
 import com.github.adrian99.javainsim.api.insim.packets.structures.CarHandicaps;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class HcpPacketTest {
+class HcpPacketTest extends AbstractPacketTest {
     @Test
     void createHcpPacket() {
-        var packet = new HcpPacket(Map.of(
-                DefaultCar.LX6, new CarHandicaps(5, 15),
-                DefaultCar.RAC, new CarHandicaps(15, 20),
-                DefaultCar.FZ5, new CarHandicaps(15, 25)
-        ));
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                17, 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                5, 15, 0, 0, 0, 0, 15, 20, 15, 25, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new HcpPacket(Map.of(
+                        DefaultCar.LX6, new CarHandicaps(5, 15),
+                        DefaultCar.RAC, new CarHandicaps(15, 20),
+                        DefaultCar.FZ5, new CarHandicaps(15, 25)
+                )),
+                (builder, valuesProvider) ->
+                        builder.append(17, 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                5, 15, 0, 0, 0, 0, 15, 20, 15, 25, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0)
+        );
     }
 }

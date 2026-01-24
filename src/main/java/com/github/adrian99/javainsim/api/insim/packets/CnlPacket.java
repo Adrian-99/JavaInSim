@@ -28,10 +28,11 @@ public class CnlPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates conn leave packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public CnlPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.CNL, 0);
+    public CnlPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.CNL, reqI);
         ucid = packetDataBytes.readByte();
         reason = LeaveReason.fromOrdinal(packetDataBytes.readByte());
         total = packetDataBytes.readByte();

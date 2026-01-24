@@ -8,7 +8,7 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
 import org.junit.jupiter.api.Test;
@@ -16,42 +16,46 @@ import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import java.io.IOException;
 
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 import static org.junit.jupiter.api.Assertions.*;
 
-class NlpPacketTest {
+class NlpPacketTest extends AbstractPacketTest {
     @Test
     void readNlpPacket() {
-        var headerBytes = new byte[] { 6, 37, -112 };
-        var dataBytes = new byte[] {
-                3, -102, 0, 15, 0, 6, 2, 73, 1, 18, 0, 10, 1, 59, 0, 15,
-                0, 2, 3, 0, 0
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(21, PacketType.NLP, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(NlpPacket.class, readPacket);
-
-        var castedReadPacket = (NlpPacket) readPacket;
-
-        assertPacketHeaderEquals(24, PacketType.NLP, 144, castedReadPacket);
-        assertEquals(3, castedReadPacket.getNumP());
-        assertEquals(3, castedReadPacket.getInfo().size());
-        assertEquals(154, castedReadPacket.getInfo().get(0).getNode());
-        assertEquals(15, castedReadPacket.getInfo().get(0).getLap());
-        assertEquals(6, castedReadPacket.getInfo().get(0).getPlid());
-        assertEquals(2, castedReadPacket.getInfo().get(0).getPosition());
-        assertEquals(329, castedReadPacket.getInfo().get(1).getNode());
-        assertEquals(18, castedReadPacket.getInfo().get(1).getLap());
-        assertEquals(10, castedReadPacket.getInfo().get(1).getPlid());
-        assertEquals(1, castedReadPacket.getInfo().get(1).getPosition());
-        assertEquals(59, castedReadPacket.getInfo().get(2).getNode());
-        assertEquals(15, castedReadPacket.getInfo().get(2).getLap());
-        assertEquals(2, castedReadPacket.getInfo().get(2).getPlid());
-        assertEquals(3, castedReadPacket.getInfo().get(2).getPosition());
+        testInfoPacket(
+                NlpPacket.class,
+                PacketType.NLP,
+                (builder, valuesProvider) ->
+                        builder.append(3)
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(3, packet.getNumP());
+                    assertEquals(3, packet.getInfo().size());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getInfo().get(0).getNode());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getInfo().get(0).getLap());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getInfo().get(0).getPlid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getInfo().get(0).getPosition());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getInfo().get(1).getNode());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getInfo().get(1).getLap());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getInfo().get(1).getPlid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getInfo().get(1).getPosition());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getInfo().get(2).getNode());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getInfo().get(2).getLap());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getInfo().get(2).getPlid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getInfo().get(2).getPosition());
+                }
+        );
     }
 
     @Test

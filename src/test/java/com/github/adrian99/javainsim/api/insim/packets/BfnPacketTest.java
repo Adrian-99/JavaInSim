@@ -9,39 +9,45 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.bfn.BfnSubtypes;
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class BfnPacketTest {
+class BfnPacketTest extends AbstractPacketTest {
     @Test
     void createBfnPacket() {
-        var packet = new BfnPacket(BfnSubtypes.DEL_BTN, 21, 15, 20);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] { 2, 42, 0, 0, 21, 15, 20, 0 };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider ->
+                        new BfnPacket(
+                                BfnSubtypes.DEL_BTN,
+                                valuesProvider.byteValue().nextRandomPacketValue(),
+                                valuesProvider.byteValue().nextRandomPacketValue(),
+                                valuesProvider.byteValue().nextRandomPacketValue()
+                        ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 42, 0, 0)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(0)
+        );
     }
 
     @Test
     void readBfnPacket() {
-        var headerBytes = new byte[] { 2, 42, 0 };
-        var dataBytes = new byte[] { 2, 37, 0, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.BFN, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(BfnPacket.class, readPacket);
-
-        var castedReadPacket = (BfnPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.BFN, 0, castedReadPacket);
-        assertEquals(BfnSubtypes.USER_CLEAR, castedReadPacket.getSubT());
-        assertEquals(37, castedReadPacket.getUcid());
+        testInfoPacket(
+                BfnPacket.class,
+                PacketType.BFN,
+                (builder, valuesProvider) ->
+                        builder.append(2)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(BfnSubtypes.USER_CLEAR, packet.getSubT());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getUcid());
+                }
+        );
     }
 }

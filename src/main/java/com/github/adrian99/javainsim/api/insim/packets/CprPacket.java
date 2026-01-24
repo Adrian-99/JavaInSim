@@ -31,10 +31,11 @@ public class CprPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates conn player rename packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public CprPacket(PacketDataBytes packetDataBytes) {
-        super(36, PacketType.CPR, 0);
+    public CprPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(36, PacketType.CPR, reqI);
         ucid = packetDataBytes.readByte();
         pName = packetDataBytes.readCharArray(24);
         plate = packetDataBytes.readCharArray(8);

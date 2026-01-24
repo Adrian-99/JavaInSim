@@ -26,10 +26,11 @@ public class VtnPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates vote notification packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public VtnPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.VTN, 0);
+    public VtnPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.VTN, reqI);
         packetDataBytes.skipZeroByte();
         ucid = packetDataBytes.readByte();
         action = VoteAction.fromOrdinal(packetDataBytes.readByte());

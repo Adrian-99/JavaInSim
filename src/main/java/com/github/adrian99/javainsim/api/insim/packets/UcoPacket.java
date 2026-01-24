@@ -38,10 +38,11 @@ public class UcoPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates user control object packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public UcoPacket(PacketDataBytes packetDataBytes) {
-        super(28, PacketType.UCO, 0);
+    public UcoPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(28, PacketType.UCO, reqI);
         plid = packetDataBytes.readByte();
         packetDataBytes.skipZeroByte();
         ucoAction = UcoAction.fromOrdinal(packetDataBytes.readByte());

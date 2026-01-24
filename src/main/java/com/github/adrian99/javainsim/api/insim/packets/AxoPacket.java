@@ -23,10 +23,11 @@ public class AxoPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates autoX object packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public AxoPacket(PacketDataBytes packetDataBytes) {
-        super(4, PacketType.AXO, 0);
+    public AxoPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(4, PacketType.AXO, reqI);
         plid = packetDataBytes.readByte();
     }
 

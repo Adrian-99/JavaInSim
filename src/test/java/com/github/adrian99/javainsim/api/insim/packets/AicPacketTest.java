@@ -10,25 +10,37 @@ package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.enums.AIInputType;
 import com.github.adrian99.javainsim.api.insim.packets.structures.AIInputVal;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class AicPacketTest {
+class AicPacketTest extends AbstractPacketTest {
     @Test
     void createAicPacket() {
-        var packet = new AicPacket(
-                15,
-                List.of(
-                        new AIInputVal(AIInputType.IGNITION, 3),
-                        new AIInputVal(AIInputType.HORN, 100, 1)
-                )
+        testInstructionPacket(
+                valuesProvider -> new AicPacket(
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        List.of(
+                                new AIInputVal(
+                                        AIInputType.IGNITION,
+                                        valuesProvider.wordValue().nextRandomPacketValue()
+                                ),
+                                new AIInputVal(
+                                        AIInputType.HORN,
+                                        valuesProvider.byteValue().nextRandomPacketValue(),
+                                        valuesProvider.wordValue().nextRandomPacketValue()
+                                )
+                        )
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(3, 68, 0)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(5, 0)
+                                .append(valuesProvider.wordValue().correspondingLfsValue())
+                                .append(9)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(valuesProvider.wordValue().correspondingLfsValue())
         );
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] { 3, 68, 0, 15, 5, 0, 3, 0, 9, 100, 1, 0 };
-
-        assertArrayEquals(expectedBytes, bytes);
     }
 }

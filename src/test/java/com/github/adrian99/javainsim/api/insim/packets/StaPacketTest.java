@@ -10,6 +10,7 @@ package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.enums.*;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
 import org.junit.jupiter.api.Test;
@@ -22,161 +23,173 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static com.github.adrian99.javainsim.testutil.AssertionUtils.*;
 
-class StaPacketTest {
+class StaPacketTest extends AbstractPacketTest {
     @Test
     void readStaPacket_withPracticeRaceLaps() {
-        var headerBytes = new byte[] { 7, 5, -112 };
-        var dataBytes = new byte[] {
-                0, 0, 0, -64, 63, 25, 74, 3, 0, 35, 41, 0, 0, 0, 0, 0,
-                1, 65, 83, 49, 88, 0, 0, 1, 1
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(25, PacketType.STA, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(StaPacket.class, readPacket);
-
-        var castedReadPacket = (StaPacket) readPacket;
-
-        assertPacketHeaderEquals(28, PacketType.STA, 144, castedReadPacket);
-        assertEquals(1.5, castedReadPacket.getReplaySpeed());
-        AssertionUtils.assertFlagsEqual(
-                StaFlag.class,
-                Set.of(StaFlag.GAME, StaFlag.SHIFTU, StaFlag.DIALOG, StaFlag.MULTI, StaFlag.WINDOWED, StaFlag.VISIBLE),
-                castedReadPacket.getFlags()
+        testInfoPacket(
+                StaPacket.class,
+                PacketType.STA,
+                (builder, valuesProvider) ->
+                        builder.append(0)
+                                .append(valuesProvider.floatValue().nextRandomLfsValue())
+                                .append(25, 74, 3)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0, 0, 1, 65, 83, 49, 88, 0, 0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(1),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.floatValue().correspondingPacketValue(), packet.getReplaySpeed());
+                    assertFlagsEqual(
+                            StaFlag.class,
+                            Set.of(StaFlag.GAME, StaFlag.SHIFTU, StaFlag.DIALOG, StaFlag.MULTI, StaFlag.WINDOWED, StaFlag.VISIBLE),
+                            packet.getFlags()
+                    );
+                    assertEquals(ViewIdentifier.DRIVER, packet.getInGameCam());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getViewPlid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumP());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumConns());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumFinished());
+                    assertEquals(RaceProgress.NO_RACE, packet.getRaceInProg());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getQualMins());
+                    assertEquals(RaceLapsUnit.PRACTICE, packet.getRaceLaps().getUnit());
+                    assertEquals(0, packet.getRaceLaps().getValue());
+                    assertEquals(ServerStatus.SUCCESS, packet.getServerStatus());
+                    assertEquals("AS1X", packet.getTrack());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getWeather());
+                    assertEquals(Wind.WEAK, packet.getWind());
+                }
         );
-        assertEquals(ViewIdentifier.DRIVER, castedReadPacket.getInGameCam());
-        assertEquals(0, castedReadPacket.getViewPlid());
-        assertEquals(35, castedReadPacket.getNumP());
-        assertEquals(41, castedReadPacket.getNumConns());
-        assertEquals(0, castedReadPacket.getNumFinished());
-        assertEquals(RaceProgress.NO_RACE, castedReadPacket.getRaceInProg());
-        assertEquals(0, castedReadPacket.getQualMins());
-        assertEquals(RaceLapsUnit.PRACTICE, castedReadPacket.getRaceLaps().getUnit());
-        assertEquals(0, castedReadPacket.getRaceLaps().getValue());
-        assertEquals(ServerStatus.SUCCESS, castedReadPacket.getServerStatus());
-        assertEquals("AS1X", castedReadPacket.getTrack());
-        assertEquals(1, castedReadPacket.getWeather());
-        assertEquals(Wind.WEAK, castedReadPacket.getWind());
     }
 
     @Test
     void readStaPacket_withLapsRaceLaps() {
-        var headerBytes = new byte[] { 7, 5, -112 };
-        var dataBytes = new byte[] {
-                0, 0, 0, -64, 63, 25, 74, 3, 0, 35, 41, 0, 0, 0, 50, 0,
-                1, 65, 83, 49, 88, 0, 0, 1, 1
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(25, PacketType.STA, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(StaPacket.class, readPacket);
-
-        var castedReadPacket = (StaPacket) readPacket;
-
-        assertPacketHeaderEquals(28, PacketType.STA, 144, castedReadPacket);
-        assertEquals(1.5, castedReadPacket.getReplaySpeed());
-        AssertionUtils.assertFlagsEqual(
-                StaFlag.class,
-                Set.of(StaFlag.GAME, StaFlag.SHIFTU, StaFlag.DIALOG, StaFlag.MULTI, StaFlag.WINDOWED, StaFlag.VISIBLE),
-                castedReadPacket.getFlags()
+        testInfoPacket(
+                StaPacket.class,
+                PacketType.STA,
+                (builder, valuesProvider) ->
+                        builder.append(0)
+                                .append(valuesProvider.floatValue().nextRandomLfsValue())
+                                .append(25, 74, 3)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(50, 0, 1, 65, 83, 49, 88, 0, 0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(1),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.floatValue().correspondingPacketValue(), packet.getReplaySpeed());
+                    assertFlagsEqual(
+                            StaFlag.class,
+                            Set.of(StaFlag.GAME, StaFlag.SHIFTU, StaFlag.DIALOG, StaFlag.MULTI, StaFlag.WINDOWED, StaFlag.VISIBLE),
+                            packet.getFlags()
+                    );
+                    assertEquals(ViewIdentifier.DRIVER, packet.getInGameCam());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getViewPlid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumP());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumConns());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumFinished());
+                    assertEquals(RaceProgress.NO_RACE, packet.getRaceInProg());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getQualMins());
+                    assertEquals(RaceLapsUnit.LAPS, packet.getRaceLaps().getUnit());
+                    assertEquals(50, packet.getRaceLaps().getValue());
+                    assertEquals(ServerStatus.SUCCESS, packet.getServerStatus());
+                    assertEquals("AS1X", packet.getTrack());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getWeather());
+                    assertEquals(Wind.WEAK, packet.getWind());
+                }
         );
-        assertEquals(ViewIdentifier.DRIVER, castedReadPacket.getInGameCam());
-        assertEquals(0, castedReadPacket.getViewPlid());
-        assertEquals(35, castedReadPacket.getNumP());
-        assertEquals(41, castedReadPacket.getNumConns());
-        assertEquals(0, castedReadPacket.getNumFinished());
-        assertEquals(RaceProgress.NO_RACE, castedReadPacket.getRaceInProg());
-        assertEquals(0, castedReadPacket.getQualMins());
-        assertEquals(RaceLapsUnit.LAPS, castedReadPacket.getRaceLaps().getUnit());
-        assertEquals(50, castedReadPacket.getRaceLaps().getValue());
-        assertEquals(ServerStatus.SUCCESS, castedReadPacket.getServerStatus());
-        assertEquals("AS1X", castedReadPacket.getTrack());
-        assertEquals(1, castedReadPacket.getWeather());
-        assertEquals(Wind.WEAK, castedReadPacket.getWind());
     }
 
     @Test
     void readStaPacket_withHundredsOfLapsRaceLaps() {
-        var headerBytes = new byte[] { 7, 5, -112 };
-        var dataBytes = new byte[] {
-                0, 0, 0, -64, 63, 25, 74, 3, 0, 35, 41, 0, 0, 0, -106, 0,
-                1, 65, 83, 49, 88, 0, 0, 1, 1
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(25, PacketType.STA, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(StaPacket.class, readPacket);
-
-        var castedReadPacket = (StaPacket) readPacket;
-
-        assertPacketHeaderEquals(28, PacketType.STA, 144, castedReadPacket);
-        assertEquals(1.5, castedReadPacket.getReplaySpeed());
-        AssertionUtils.assertFlagsEqual(
-                StaFlag.class,
-                Set.of(StaFlag.GAME, StaFlag.SHIFTU, StaFlag.DIALOG, StaFlag.MULTI, StaFlag.WINDOWED, StaFlag.VISIBLE),
-                castedReadPacket.getFlags()
+        testInfoPacket(
+                StaPacket.class,
+                PacketType.STA,
+                (builder, valuesProvider) ->
+                        builder.append(0)
+                                .append(valuesProvider.floatValue().nextRandomLfsValue())
+                                .append(25, 74, 3)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(-106, 0, 1, 65, 83, 49, 88, 0, 0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(1),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.floatValue().correspondingPacketValue(), packet.getReplaySpeed());
+                    assertFlagsEqual(
+                            StaFlag.class,
+                            Set.of(StaFlag.GAME, StaFlag.SHIFTU, StaFlag.DIALOG, StaFlag.MULTI, StaFlag.WINDOWED, StaFlag.VISIBLE),
+                            packet.getFlags()
+                    );
+                    assertEquals(ViewIdentifier.DRIVER, packet.getInGameCam());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getViewPlid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumP());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumConns());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumFinished());
+                    assertEquals(RaceProgress.NO_RACE, packet.getRaceInProg());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getQualMins());
+                    assertEquals(RaceLapsUnit.LAPS, packet.getRaceLaps().getUnit());
+                    assertEquals(600, packet.getRaceLaps().getValue());
+                    assertEquals(ServerStatus.SUCCESS, packet.getServerStatus());
+                    assertEquals("AS1X", packet.getTrack());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getWeather());
+                    assertEquals(Wind.WEAK, packet.getWind());
+                }
         );
-        assertEquals(ViewIdentifier.DRIVER, castedReadPacket.getInGameCam());
-        assertEquals(0, castedReadPacket.getViewPlid());
-        assertEquals(35, castedReadPacket.getNumP());
-        assertEquals(41, castedReadPacket.getNumConns());
-        assertEquals(0, castedReadPacket.getNumFinished());
-        assertEquals(RaceProgress.NO_RACE, castedReadPacket.getRaceInProg());
-        assertEquals(0, castedReadPacket.getQualMins());
-        assertEquals(RaceLapsUnit.LAPS, castedReadPacket.getRaceLaps().getUnit());
-        assertEquals(600, castedReadPacket.getRaceLaps().getValue());
-        assertEquals(ServerStatus.SUCCESS, castedReadPacket.getServerStatus());
-        assertEquals("AS1X", castedReadPacket.getTrack());
-        assertEquals(1, castedReadPacket.getWeather());
-        assertEquals(Wind.WEAK, castedReadPacket.getWind());
     }
 
     @Test
     void readStaPacket_withHoursRaceLaps() {
-        var headerBytes = new byte[] { 7, 5, -112 };
-        var dataBytes = new byte[] {
-                0, 0, 0, -64, 63, 25, 74, 3, 0, 35, 41, 0, 0, 0, -56, 0,
-                1, 65, 83, 49, 88, 0, 0, 1, 1
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(25, PacketType.STA, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(StaPacket.class, readPacket);
-
-        var castedReadPacket = (StaPacket) readPacket;
-
-        assertPacketHeaderEquals(28, PacketType.STA, 144, castedReadPacket);
-        assertEquals(1.5, castedReadPacket.getReplaySpeed());
-        AssertionUtils.assertFlagsEqual(
-                StaFlag.class,
-                Set.of(StaFlag.GAME, StaFlag.SHIFTU, StaFlag.DIALOG, StaFlag.MULTI, StaFlag.WINDOWED, StaFlag.VISIBLE),
-                castedReadPacket.getFlags()
+        testInfoPacket(
+                StaPacket.class,
+                PacketType.STA,
+                (builder, valuesProvider) ->
+                        builder.append(0)
+                                .append(valuesProvider.floatValue().nextRandomLfsValue())
+                                .append(25, 74, 3)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(-56, 0, 1, 65, 83, 49, 88, 0, 0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(1),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.floatValue().correspondingPacketValue(), packet.getReplaySpeed());
+                    AssertionUtils.assertFlagsEqual(
+                            StaFlag.class,
+                            Set.of(StaFlag.GAME, StaFlag.SHIFTU, StaFlag.DIALOG, StaFlag.MULTI, StaFlag.WINDOWED, StaFlag.VISIBLE),
+                            packet.getFlags()
+                    );
+                    assertEquals(ViewIdentifier.DRIVER, packet.getInGameCam());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getViewPlid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumP());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumConns());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getNumFinished());
+                    assertEquals(RaceProgress.NO_RACE, packet.getRaceInProg());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getQualMins());
+                    assertEquals(RaceLapsUnit.HOURS, packet.getRaceLaps().getUnit());
+                    assertEquals(10, packet.getRaceLaps().getValue());
+                    assertEquals(ServerStatus.SUCCESS, packet.getServerStatus());
+                    assertEquals("AS1X", packet.getTrack());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getWeather());
+                    assertEquals(Wind.WEAK, packet.getWind());
+                }
         );
-        assertEquals(ViewIdentifier.DRIVER, castedReadPacket.getInGameCam());
-        assertEquals(0, castedReadPacket.getViewPlid());
-        assertEquals(35, castedReadPacket.getNumP());
-        assertEquals(41, castedReadPacket.getNumConns());
-        assertEquals(0, castedReadPacket.getNumFinished());
-        assertEquals(RaceProgress.NO_RACE, castedReadPacket.getRaceInProg());
-        assertEquals(0, castedReadPacket.getQualMins());
-        assertEquals(RaceLapsUnit.HOURS, castedReadPacket.getRaceLaps().getUnit());
-        assertEquals(10, castedReadPacket.getRaceLaps().getValue());
-        assertEquals(ServerStatus.SUCCESS, castedReadPacket.getServerStatus());
-        assertEquals("AS1X", castedReadPacket.getTrack());
-        assertEquals(1, castedReadPacket.getWeather());
-        assertEquals(Wind.WEAK, castedReadPacket.getWind());
     }
 
     @Test

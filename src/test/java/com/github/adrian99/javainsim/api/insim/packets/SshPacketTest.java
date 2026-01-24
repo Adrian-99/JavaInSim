@@ -9,53 +9,51 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.enums.SshErrorCode;
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class SshPacketTest {
+class SshPacketTest extends AbstractPacketTest {
     @Test
     void createSshPacket() {
-        var packet = new SshPacket(91, "screenshotName1");
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                10, 49, 91, 0, 0, 0, 0, 0, 115, 99, 114, 101, 101, 110, 115, 104,
-                111, 116, 78, 97, 109, 101, 49, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new SshPacket(
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        "screenshotName1"
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(10, 49)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(0, 0, 0, 0, 0, 115, 99, 114,
+                                        101, 101, 110, 115, 104, 111, 116, 78,
+                                        97, 109, 101, 49, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0)
+        );
     }
 
     @Test
     void readSshPacket() {
-        var headerBytes = new byte[] { 10, 49, -112 };
-        var dataBytes = new byte[] {
-                3, 0, 0, 0, 0, 108, 102, 115, 95, 48, 48, 48, 48, 48, 48, 48,
-                50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(37, PacketType.SSH, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(SshPacket.class, readPacket);
-
-        var castedReadPacket = (SshPacket) readPacket;
-
-        assertPacketHeaderEquals(40, PacketType.SSH, 144, castedReadPacket);
-        Assertions.assertEquals(SshErrorCode.NO_SAVE, castedReadPacket.getError());
-        assertEquals("lfs_00000002", castedReadPacket.getName());
+        testInfoPacket(
+                SshPacket.class,
+                PacketType.SSH,
+                (builder, valuesProvider) ->
+                        builder.append(3, 0, 0, 0, 0, 108, 102, 115,
+                                95, 48, 48, 48, 48, 48, 48, 48,
+                                50, 0, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0, 0, 0, 0, 0,
+                                0, 0, 0, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(SshErrorCode.NO_SAVE, packet.getError());
+                    assertEquals("lfs_00000002", packet.getName());
+                }
+        );
     }
 
     @Test

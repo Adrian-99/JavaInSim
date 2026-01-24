@@ -8,32 +8,27 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.enums.VoteAction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class VtnPacketTest {
+class VtnPacketTest extends AbstractPacketTest {
     @Test
     void readVtnPacket() {
-        var headerBytes = new byte[] { 2, 16, 0 };
-        var dataBytes = new byte[] { 0, 34, 2, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.VTN, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof VtnPacket);
-
-        var castedReadPacket = (VtnPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.VTN, 0, castedReadPacket);
-        assertEquals(34, castedReadPacket.getUcid());
-        assertEquals(VoteAction.RESTART, castedReadPacket.getAction());
+        testInfoPacket(
+                VtnPacket.class,
+                PacketType.VTN,
+                (builder, valuesProvider) ->
+                        builder.append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(2, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getUcid());
+                    assertEquals(VoteAction.RESTART, packet.getAction());
+                }
+        );
     }
 }

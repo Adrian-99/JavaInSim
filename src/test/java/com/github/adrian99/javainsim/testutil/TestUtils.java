@@ -18,4 +18,13 @@ public class TestUtils {
             return value;
         }
     }
+
+    public static byte intToByte(int value) {
+        var cut = value & 0xff;
+        if (cut > 127) {
+            return (byte) (cut - 256);
+        } else {
+            return (byte) cut;
+        }
+    }
 }

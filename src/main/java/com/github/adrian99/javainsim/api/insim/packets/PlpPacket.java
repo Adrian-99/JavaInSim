@@ -23,10 +23,11 @@ public class PlpPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates player pits packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public PlpPacket(PacketDataBytes packetDataBytes) {
-        super(4, PacketType.PLP, 0);
+    public PlpPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(4, PacketType.PLP, reqI);
         plid = packetDataBytes.readByte();
     }
 

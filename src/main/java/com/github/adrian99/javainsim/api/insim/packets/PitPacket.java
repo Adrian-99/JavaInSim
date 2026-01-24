@@ -46,10 +46,11 @@ public class PitPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates pit stop packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public PitPacket(PacketDataBytes packetDataBytes) {
-        super(24, PacketType.PIT, 0);
+    public PitPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(24, PacketType.PIT, reqI);
         plid = packetDataBytes.readByte();
         lapsDone = packetDataBytes.readWord();
         flags = new Flags<>(PlayerFlag.class, packetDataBytes.readWord());

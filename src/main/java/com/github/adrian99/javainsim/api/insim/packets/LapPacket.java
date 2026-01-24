@@ -42,10 +42,11 @@ public class LapPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates lap time packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public LapPacket(PacketDataBytes packetDataBytes) {
-        super(20, PacketType.LAP, 0);
+    public LapPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(20, PacketType.LAP, reqI);
         plid = packetDataBytes.readByte();
         lTime = packetDataBytes.readUnsigned();
         eTime = packetDataBytes.readUnsigned();

@@ -23,10 +23,11 @@ public class CrsPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates car reset packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public CrsPacket(PacketDataBytes packetDataBytes) {
-        super(4, PacketType.CRS, 0);
+    public CrsPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(4, PacketType.CRS, reqI);
         plid = packetDataBytes.readByte();
     }
 

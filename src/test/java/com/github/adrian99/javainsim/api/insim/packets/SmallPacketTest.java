@@ -11,7 +11,7 @@ package com.github.adrian99.javainsim.api.insim.packets;
 import com.github.adrian99.javainsim.api.common.enums.DefaultCar;
 import com.github.adrian99.javainsim.api.insim.packets.flags.LclFlag;
 import com.github.adrian99.javainsim.api.insim.packets.subtypes.small.SmallSubtypes;
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
 import org.junit.jupiter.api.Test;
@@ -24,128 +24,122 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.*;
 
-class SmallPacketTest {
+class SmallPacketTest extends AbstractPacketTest {
     @Test
     void createSmallPacket() {
-        var packet = new SmallPacket(SmallSubtypes.NONE, 3885174239L);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 4, 0, 0, -33, 13, -109, -25
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new SmallPacket(
+                        SmallSubtypes.NONE,
+                        valuesProvider.unsignedValue().nextRandomPacketValue()
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 4, 0, 0)
+                                .append(valuesProvider.unsignedValue().correspondingLfsValue())
+        );
     }
 
     @Test
     @SuppressWarnings("deprecation")
     void createSmallPacket_withLcsFlags() {
-        var packet = new SmallPacket(LcsFlag.SIGNALS_LEFT, LcsFlag.HEADLIGHTS_OFF, LcsFlag.HORN_1);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 4, 0, 9, 13, 1, 1, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new SmallPacket(
+                        LcsFlag.SIGNALS_LEFT,
+                        LcsFlag.HEADLIGHTS_OFF,
+                        LcsFlag.HORN_1
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 4, 0, 9, 13, 1, 1, 0)
+        );
     }
 
     @Test
     void createSmallPacket_withLclFlags() {
-        var packet = new SmallPacket(LclFlag.SIGNALS_RIGHT, LclFlag.LIGHTS_LOW, LclFlag.EXTRA_ON);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 4, 0, 10, 69, 0, 74, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new SmallPacket(
+                        LclFlag.SIGNALS_RIGHT,
+                        LclFlag.LIGHTS_LOW,
+                        LclFlag.EXTRA_ON
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 4, 0, 10, 69, 0, 74, 0)
+        );
     }
 
     @Test
     void createSmallPacket_withCars() {
-        var packet = new SmallPacket(DefaultCar.FXR, DefaultCar.XRR, DefaultCar.FZR);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 4, 0, 8, 0, -128, 3, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new SmallPacket(
+                        DefaultCar.FXR,
+                        DefaultCar.XRR,
+                        DefaultCar.FZR
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 4, 0, 8, 0, -128, 3, 0)
+        );
     }
 
     @Test
     void createSmallPacket_withInterval() {
-        var packet = new SmallPacket(2000);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 4, 0, 7, -48, 7, 0, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new SmallPacket(
+                        valuesProvider.unsignedValue().nextRandomPacketValue()
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 4, 0, 7)
+                                .append(valuesProvider.unsignedValue().correspondingLfsValue())
+        );
     }
 
     @Test
     void readSmallPacket() {
-        var headerBytes = new byte[] { 2, 4, -112 };
-        var dataBytes = new byte[] { 0, -26, -107, 96, -39 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.SMALL, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(SmallPacket.class, readPacket);
-
-        var castedReadPacket = (SmallPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.SMALL, 144, castedReadPacket);
-        assertEquals(SmallSubtypes.NONE, castedReadPacket.getSubT());
-        assertEquals(3646985702L, castedReadPacket.getUVal());
-        assertTrue(castedReadPacket.getVoteAction().isEmpty());
-        assertTrue(castedReadPacket.getCars().isEmpty());
+        testInfoPacket(
+                SmallPacket.class,
+                PacketType.SMALL,
+                (builder, valuesProvider) ->
+                        builder.append(0)
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue()),
+                (packet, valuesProvider) -> {
+                    assertEquals(SmallSubtypes.NONE, packet.getSubT());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getUVal());
+                    assertTrue(packet.getVoteAction().isEmpty());
+                    assertTrue(packet.getCars().isEmpty());
+                }
+        );
     }
 
     @Test
     void readSmallPacket_withVtaSubtype() {
-        var headerBytes = new byte[] { 2, 4, -112 };
-        var dataBytes = new byte[] { 3, 3, 0, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.SMALL, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(SmallPacket.class, readPacket);
-
-        var castedReadPacket = (SmallPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.SMALL, 144, castedReadPacket);
-        assertEquals(SmallSubtypes.VTA, castedReadPacket.getSubT());
-        assertEquals(3, castedReadPacket.getUVal());
-        assertTrue(castedReadPacket.getVoteAction().isPresent());
-        assertEquals(VoteAction.QUALIFY, castedReadPacket.getVoteAction().get());
-        assertTrue(castedReadPacket.getCars().isEmpty());
+        testInfoPacket(
+                SmallPacket.class,
+                PacketType.SMALL,
+                (builder, valuesProvider) ->
+                        builder.append(3, 3, 0, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(SmallSubtypes.VTA, packet.getSubT());
+                    assertEquals(3, packet.getUVal());
+                    assertTrue(packet.getVoteAction().isPresent());
+                    assertEquals(VoteAction.QUALIFY, packet.getVoteAction().get());
+                    assertTrue(packet.getCars().isEmpty());
+                }
+        );
     }
 
     @Test
     void readSmallPacket_withAlcSubtype() {
-        var headerBytes = new byte[] { 2, 4, -112 };
-        var dataBytes = new byte[] { 8, 0, 72, 12, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.SMALL, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(SmallPacket.class, readPacket);
-
-        var castedReadPacket = (SmallPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.SMALL, 144, castedReadPacket);
-        assertEquals(SmallSubtypes.ALC, castedReadPacket.getSubT());
-        assertEquals(804864, castedReadPacket.getUVal());
-        assertTrue(castedReadPacket.getVoteAction().isEmpty());
-        assertTrue(castedReadPacket.getCars().isPresent());
-        AssertionUtils.assertFlagsEqual(DefaultCar.class, Set.of(DefaultCar.FOX, DefaultCar.FO8, DefaultCar.BF1, DefaultCar.FBM), castedReadPacket.getCars().get());
+        testInfoPacket(
+                SmallPacket.class,
+                PacketType.SMALL,
+                (builder, valuesProvider) ->
+                        builder.append(8, 0, 72, 12, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(SmallSubtypes.ALC, packet.getSubT());
+                    assertEquals(804864, packet.getUVal());
+                    assertTrue(packet.getVoteAction().isEmpty());
+                    assertTrue(packet.getCars().isPresent());
+                    AssertionUtils.assertFlagsEqual(DefaultCar.class, Set.of(DefaultCar.FOX, DefaultCar.FO8, DefaultCar.BF1, DefaultCar.FBM), packet.getCars().get());
+                }
+        );
     }
 
     @Test

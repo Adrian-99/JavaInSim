@@ -9,20 +9,20 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.common.flags.Flags;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.flags.SchFlag;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class SchPacketTest {
+class SchPacketTest extends AbstractPacketTest {
     @Test
     void createSchPacket() {
-        var packet = new SchPacket('A', new Flags<>(SchFlag.SHIFT, SchFlag.CTRL));
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 6, 0, 0, 65, 3, 0, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new SchPacket(
+                        'A',
+                        new Flags<>(SchFlag.SHIFT, SchFlag.CTRL)
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 6, 0, 0, 65, 3, 0, 0)
+        );
     }
 }

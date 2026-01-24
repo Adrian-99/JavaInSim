@@ -8,9 +8,7 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
-import com.github.adrian99.javainsim.testutil.AssertionUtils;
-import org.junit.jupiter.api.Assertions;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.ObjectType;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
@@ -18,46 +16,49 @@ import com.github.adrian99.javainsim.api.insim.packets.flags.ObhFlag;
 
 import java.util.Set;
 
+import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertFlagsEqual;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class ObhPacketTest {
+class ObhPacketTest extends AbstractPacketTest {
     @Test
     void readObhPacket() {
-        var headerBytes = new byte[] { 6, 51, 0 };
-        var dataBytes = new byte[] {
-                25, 59, 1, -85, 30, 96, 90, 32, 5, -96, -24, 100, 41, -103, -24, 94,
-                41, 4, 0, 20, 11
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(21, PacketType.OBH, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof ObhPacket);
-
-        var castedReadPacket = (ObhPacket) readPacket;
-
-        assertPacketHeaderEquals(24, PacketType.OBH, 0, castedReadPacket);
-        assertEquals(25, castedReadPacket.getPlid());
-        assertEquals(315, castedReadPacket.getClose());
-        assertEquals(7851, castedReadPacket.getTime());
-        Assertions.assertEquals(96, castedReadPacket.getC().getDirection());
-        Assertions.assertEquals(90, castedReadPacket.getC().getHeading());
-        Assertions.assertEquals(32, castedReadPacket.getC().getSpeed());
-        Assertions.assertEquals(5, castedReadPacket.getC().getZByte());
-        Assertions.assertEquals(-5984, castedReadPacket.getC().getX());
-        Assertions.assertEquals(10596, castedReadPacket.getC().getY());
-        assertEquals(-5991, castedReadPacket.getX());
-        assertEquals(10590, castedReadPacket.getY());
-        assertEquals(4, castedReadPacket.getZByte());
-        assertEquals(ObjectType.CONE_RED, castedReadPacket.getIndex());
-        AssertionUtils.assertFlagsEqual(
-                ObhFlag.class,
-                Set.of(ObhFlag.LAYOUT, ObhFlag.CAN_MOVE, ObhFlag.ON_SPOT),
-                castedReadPacket.getObhFlags()
+        testInfoPacket(
+                ObhPacket.class,
+                PacketType.OBH,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.shortValue().nextRandomLfsValue())
+                                .append(valuesProvider.shortValue().nextRandomLfsValue())
+                                .append(valuesProvider.shortValue().nextRandomLfsValue())
+                                .append(valuesProvider.shortValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0, 20, 11),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getClose());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getTime());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getDirection());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getHeading());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getSpeed());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getZByte());
+                    assertEquals(valuesProvider.shortValue().correspondingPacketValue(), packet.getC().getX());
+                    assertEquals(valuesProvider.shortValue().correspondingPacketValue(), packet.getC().getY());
+                    assertEquals(valuesProvider.shortValue().correspondingPacketValue(), packet.getX());
+                    assertEquals(valuesProvider.shortValue().correspondingPacketValue(), packet.getY());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getZByte());
+                    assertEquals(ObjectType.CONE_RED, packet.getIndex());
+                    assertFlagsEqual(
+                            ObhFlag.class,
+                            Set.of(ObhFlag.LAYOUT, ObhFlag.CAN_MOVE, ObhFlag.ON_SPOT),
+                            packet.getObhFlags()
+                    );
+                }
         );
     }
 }

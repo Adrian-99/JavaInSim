@@ -8,33 +8,26 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class PsfPacketTest {
+class PsfPacketTest extends AbstractPacketTest {
     @Test
     void readPsfPacket() {
-        var headerBytes = new byte[] { 3, 27, 0 };
-        var dataBytes = new byte[] {
-                23, -96, 23, 2, 0, 0, 0, 0, 0
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(9, PacketType.PSF, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof PsfPacket);
-
-        var castedReadPacket = (PsfPacket) readPacket;
-
-        assertPacketHeaderEquals(12, PacketType.PSF, 0, castedReadPacket);
-        assertEquals(23, castedReadPacket.getPlid());
-        assertEquals(137120, castedReadPacket.getSTime());
+        testInfoPacket(
+                PsfPacket.class,
+                PacketType.PSF,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(0, 0, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getSTime());
+                }
+        );
     }
 }

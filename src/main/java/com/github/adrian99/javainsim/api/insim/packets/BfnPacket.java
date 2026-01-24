@@ -62,10 +62,11 @@ public class BfnPacket extends AbstractPacket implements InstructionPacket, Info
 
     /**
      * Creates button function packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public BfnPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.BFN, 0);
+    public BfnPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.BFN, reqI);
         subT = BfnSubtype.fromOrdinal(packetDataBytes.readByte());
         ucid = packetDataBytes.readByte();
         clickID = packetDataBytes.readByte();

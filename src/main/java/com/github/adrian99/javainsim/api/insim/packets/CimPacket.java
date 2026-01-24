@@ -31,10 +31,11 @@ public class CimPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates connection's interface mode packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public CimPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.CIM, 0);
+    public CimPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.CIM, reqI);
         ucid = packetDataBytes.readByte();
         mode = InterfaceMode.fromOrdinal(packetDataBytes.readByte());
         subMode = packetDataBytes.readByte();

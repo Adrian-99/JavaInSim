@@ -8,7 +8,7 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
@@ -18,42 +18,39 @@ import com.github.adrian99.javainsim.api.insim.packets.flags.PlayerFlag;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class FinPacketTest {
+class FinPacketTest extends AbstractPacketTest {
     @Test
     void readFinPacket() {
-        var headerBytes = new byte[] { 5, 34, 0 };
-        var dataBytes = new byte[] {
-                25, 60, 93, 57, 0, 78, 1, 1, 0, 0, 4, 18, 0, 55, 0, 1,
-                38
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(17, PacketType.FIN, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof FinPacket);
-
-        var castedReadPacket = (FinPacket) readPacket;
-
-        assertPacketHeaderEquals(20, PacketType.FIN, 0, castedReadPacket);
-        assertEquals(25, castedReadPacket.getPlid());
-        assertEquals(3759420, castedReadPacket.getTTime());
-        assertEquals(65870, castedReadPacket.getBTime());
-        assertEquals(4, castedReadPacket.getNumStops());
-        AssertionUtils.assertFlagsEqual(
-                ConfirmationFlag.class,
-                Set.of(ConfirmationFlag.CONFIRMED, ConfirmationFlag.PENALTY_30, ConfirmationFlag.TIME),
-                castedReadPacket.getConfirm()
-        );
-        assertEquals(55, castedReadPacket.getLapsDone());
-        AssertionUtils.assertFlagsEqual(
-                PlayerFlag.class,
-                Set.of(PlayerFlag.LEFTSIDE, PlayerFlag.AUTOCLUTCH, PlayerFlag.MOUSE, PlayerFlag.CUSTOM_VIEW),
-                castedReadPacket.getFlags()
+        testInfoPacket(
+                FinPacket.class,
+                PacketType.FIN,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(18, 0)
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(1, 38),
+                (castedReadPacket, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getPlid());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), castedReadPacket.getTTime());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), castedReadPacket.getBTime());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getNumStops());
+                    AssertionUtils.assertFlagsEqual(
+                            ConfirmationFlag.class,
+                            Set.of(ConfirmationFlag.CONFIRMED, ConfirmationFlag.PENALTY_30, ConfirmationFlag.TIME),
+                            castedReadPacket.getConfirm()
+                    );
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), castedReadPacket.getLapsDone());
+                    AssertionUtils.assertFlagsEqual(
+                            PlayerFlag.class,
+                            Set.of(PlayerFlag.LEFTSIDE, PlayerFlag.AUTOCLUTCH, PlayerFlag.MOUSE, PlayerFlag.CUSTOM_VIEW),
+                            castedReadPacket.getFlags()
+                    );
+                }
         );
     }
 }

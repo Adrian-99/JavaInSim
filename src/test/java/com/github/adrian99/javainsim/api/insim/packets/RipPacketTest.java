@@ -9,7 +9,7 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.common.flags.Flags;
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
 import org.junit.jupiter.api.Test;
@@ -23,57 +23,62 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 import static com.github.adrian99.javainsim.testutil.AssertionUtils.*;
 
-class RipPacketTest {
+class RipPacketTest extends AbstractPacketTest {
     @Test
     void createRipPacket() {
-        var packet = new RipPacket(
-                58,
-                true,
-                false,
-                new Flags<>(RipOption.SKINS),
-                799534,
-                "FE2R_Some_test_replay_name"
+        testInstructionPacket(
+                valuesProvider -> new RipPacket(
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        true,
+                        false,
+                        new Flags<>(RipOption.SKINS),
+                        valuesProvider.unsignedValue().nextRandomPacketValue(),
+                        "FE2R_Some_test_replay_name"
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(20, 48)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(0, 1, 0, 2, 0)
+                                .append(valuesProvider.unsignedValue().correspondingLfsValue())
+                                .append(0, 0, 0, 0, 70, 69, 50, 82,
+                                        95, 83, 111, 109, 101, 95, 116, 101,
+                                        115, 116, 95, 114, 101, 112, 108, 97,
+                                        121, 95, 110, 97, 109, 101, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0)
         );
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                20, 48, 58, 0, 1, 0, 2, 0, 46, 51, 12, 0, 0, 0, 0, 0,
-                70, 69, 50, 82, 95, 83, 111, 109, 101, 95, 116, 101, 115, 116, 95, 114,
-                101, 112, 108, 97, 121, 95, 110, 97, 109, 101, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
     }
 
     @Test
     void readRipPacket() {
-        var headerBytes = new byte[] { 20, 48, -112 };
-        var dataBytes = new byte[] {
-                1, 0, 1, 1, 0, 37, -107, 2, 0, 84, 35, 45, 0, 65, 83, 53,
-                88, 95, 82, 101, 112, 108, 97, 121, 70, 114, 111, 109, 65, 115, 116, 111,
-                110, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(77, PacketType.RIP, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(RipPacket.class, readPacket);
-
-        var castedReadPacket = (RipPacket) readPacket;
-
-        assertPacketHeaderEquals(80, PacketType.RIP, 144, castedReadPacket);
-        assertEquals(RipErrorCode.ALREADY, castedReadPacket.getError());
-        assertFalse(castedReadPacket.isMpr());
-        assertTrue(castedReadPacket.isPaused());
-        AssertionUtils.assertFlagsEqual(RipOption.class, Set.of(RipOption.LOOP), castedReadPacket.getOptions());
-        assertEquals(169253, castedReadPacket.getCTime());
-        assertEquals(2958164, castedReadPacket.getTTime());
-        assertEquals("AS5X_ReplayFromAston", castedReadPacket.getRName());
+        testInfoPacket(
+                RipPacket.class,
+                PacketType.RIP,
+                (builder, valuesProvider) ->
+                        builder.append(1, 0, 1, 1, 0)
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(65, 83, 53, 88, 95, 82, 101, 112,
+                                        108, 97, 121, 70, 114, 111, 109, 65,
+                                        115, 116, 111, 110, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(RipErrorCode.ALREADY, packet.getError());
+                    assertFalse(packet.isMpr());
+                    assertTrue(packet.isPaused());
+                    AssertionUtils.assertFlagsEqual(RipOption.class, Set.of(RipOption.LOOP), packet.getOptions());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getCTime());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getTTime());
+                    assertEquals("AS5X_ReplayFromAston", packet.getRName());
+                }
+        );
     }
 
     @Test
@@ -83,7 +88,7 @@ class RipPacketTest {
         RipPacket.request(inSimConnectionMock).listen(((inSimConnection, packet) -> {}));
 
         var expectedRequestPacketBytes = new byte[] { 1, 3, 0, 22 };
-        AssertionUtils.assertRequestPacketBytesEqual(expectedRequestPacketBytes, inSimConnectionMock.assertAndPopSentPacketBytes());
+        assertRequestPacketBytesEqual(expectedRequestPacketBytes, inSimConnectionMock.assertAndPopSentPacketBytes());
     }
 
     @Test
@@ -108,6 +113,6 @@ class RipPacketTest {
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
         };
-        AssertionUtils.assertRequestPacketBytesEqual(expectedRequestPacketBytes, inSimConnectionMock.assertAndPopSentPacketBytes());
+        assertRequestPacketBytesEqual(expectedRequestPacketBytes, inSimConnectionMock.assertAndPopSentPacketBytes());
     }
 }

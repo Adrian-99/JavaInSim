@@ -9,25 +9,26 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.common.flags.Flags;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.OcoAction;
 import com.github.adrian99.javainsim.api.insim.packets.enums.StartLightsIndex;
 import com.github.adrian99.javainsim.api.insim.packets.flags.StartLightsDataFlag;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class OcoPacketTest {
+class OcoPacketTest extends AbstractPacketTest {
     @Test
     void createOcoPacket() {
-        var packet = new OcoPacket(
-                OcoAction.LIGHTS_SET,
-                StartLightsIndex.START_LIGHTS1,
-                55,
-                new Flags<>(StartLightsDataFlag.RED1, StartLightsDataFlag.RED2_AMBER)
+        testInstructionPacket(
+                valuesProvider -> new OcoPacket(
+                        OcoAction.LIGHTS_SET,
+                        StartLightsIndex.START_LIGHTS1,
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        new Flags<>(StartLightsDataFlag.RED1, StartLightsDataFlag.RED2_AMBER)
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 60, 0, 0, 5, -107)
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(3)
         );
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] { 2, 60, 0, 0, 5, -107, 55, 3 };
-
-        assertArrayEquals(expectedBytes, bytes);
     }
 }

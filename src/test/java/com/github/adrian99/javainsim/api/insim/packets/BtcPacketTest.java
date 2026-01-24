@@ -9,7 +9,7 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.flags.ClickFlag;
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
@@ -18,28 +18,23 @@ import com.github.adrian99.javainsim.api.insim.packets.flags.ButtonInstFlag;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class BtcPacketTest {
+class BtcPacketTest extends AbstractPacketTest {
     @Test
     void readBtcPacket() {
-        var headerBytes = new byte[] { 2, 46, -112 };
-        var dataBytes = new byte[] { 14, 98, -128, 5, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.BTC, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof BtcPacket);
-
-        var castedReadPacket = (BtcPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.BTC, 144, castedReadPacket);
-        assertEquals(14, castedReadPacket.getUcid());
-        assertEquals(98, castedReadPacket.getClickID());
-        AssertionUtils.assertFlagsEqual(ButtonInstFlag.class, Set.of(ButtonInstFlag.ALWAYS_ON), castedReadPacket.getInst());
-        AssertionUtils.assertFlagsEqual(ClickFlag.class, Set.of(ClickFlag.LMB, ClickFlag.CTRL), castedReadPacket.getCFlags());
+        testInfoPacket(
+                BtcPacket.class,
+                PacketType.BTC,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(-128, 5, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getUcid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getClickID());
+                    AssertionUtils.assertFlagsEqual(ButtonInstFlag.class, Set.of(ButtonInstFlag.ALWAYS_ON), packet.getInst());
+                    AssertionUtils.assertFlagsEqual(ClickFlag.class, Set.of(ClickFlag.LMB, ClickFlag.CTRL), packet.getCFlags());
+                }
+        );
     }
 }

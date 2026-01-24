@@ -27,10 +27,11 @@ public class TocPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates take over car packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public TocPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.TOC, 0);
+    public TocPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.TOC, reqI);
         plid = packetDataBytes.readByte();
         oldUcid = packetDataBytes.readByte();
         newUcid = packetDataBytes.readByte();

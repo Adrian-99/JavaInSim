@@ -8,20 +8,20 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.SfpFlag;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-
-class SfpPacketTest {
+class SfpPacketTest extends AbstractPacketTest {
     @Test
     void createSfpPacket() {
-        var packet = new SfpPacket(SfpFlag.MPSPEEDUP, true);
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                2, 7, 0, 0, 0, 4, 1, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
+        testInstructionPacket(
+                valuesProvider -> new SfpPacket(
+                        SfpFlag.MPSPEEDUP,
+                        true
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(2, 7, 0, 0, 0, 4, 1, 0)
+        );
     }
 }

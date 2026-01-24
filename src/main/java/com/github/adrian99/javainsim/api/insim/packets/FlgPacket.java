@@ -30,10 +30,11 @@ public class FlgPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates flag packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public FlgPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.FLG, 0);
+    public FlgPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.FLG, reqI);
         plid = packetDataBytes.readByte();
         isOn = packetDataBytes.readByte() != 0;
         flag = FlagType.fromOrdinal(packetDataBytes.readByte());

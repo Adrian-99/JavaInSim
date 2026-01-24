@@ -8,34 +8,30 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.AcrResult;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class AcrPacketTest {
+class AcrPacketTest extends AbstractPacketTest {
     @Test
     void readAcrPacket() {
-        var headerBytes = new byte[] { 5, 55, 0 };
-        var dataBytes = new byte[] { 0, 31, 1, 3, 0, 47, 99, 111, 109, 109, 97, 110, 100, 0, 0, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(17, PacketType.ACR, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof AcrPacket);
-
-        var castedReadPacket = (AcrPacket) readPacket;
-
-        assertPacketHeaderEquals(20, PacketType.ACR, 0, castedReadPacket);
-        assertEquals(31, castedReadPacket.getUcid());
-        assertTrue(castedReadPacket.isAdmin());
-        assertEquals(AcrResult.UNKNOWN_COMMAND, castedReadPacket.getResult());
-        assertEquals("/command", castedReadPacket.getText());
+        testInfoPacket(
+                AcrPacket.class,
+                PacketType.ACR,
+                (builder, valuesProvider) ->
+                    builder.append(0)
+                            .append(valuesProvider.byteValue().nextRandomLfsValue())
+                            .append(1, 3, 0, 47, 99, 111, 109, 109, 97, 110, 100, 0, 0, 0, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getUcid());
+                    assertTrue(packet.isAdmin());
+                    assertEquals(AcrResult.UNKNOWN_COMMAND, packet.getResult());
+                    assertEquals("/command", packet.getText());
+                }
+        );
     }
 }

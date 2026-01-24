@@ -32,10 +32,11 @@ public class CchPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates camera change packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public CchPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.CCH, 0);
+    public CchPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.CCH, reqI);
         plid = packetDataBytes.readByte();
         camera = ViewIdentifier.fromOrdinal(packetDataBytes.readByte());
         packetDataBytes.skipZeroBytes(3);

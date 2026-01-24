@@ -31,10 +31,11 @@ public class PenPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates penalty packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public PenPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.PEN, 0);
+    public PenPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.PEN, reqI);
         plid = packetDataBytes.readByte();
         oldPen = PenaltyValue.fromOrdinal(packetDataBytes.readByte());
         newPen = PenaltyValue.fromOrdinal(packetDataBytes.readByte());

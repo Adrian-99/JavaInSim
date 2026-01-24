@@ -8,39 +8,36 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PenaltyValue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class SpxPacketTest {
+class SpxPacketTest extends AbstractPacketTest {
     @Test
     void readSpxPacket() {
-        var headerBytes = new byte[] { 4, 25, 0 };
-        var dataBytes = new byte[] {
-                29, 78, 102, 0, 0, 16, 37, 2, 0, 1, 0, 2, 86
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(13, PacketType.SPX, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof SpxPacket);
-
-        var castedReadPacket = (SpxPacket) readPacket;
-
-        assertPacketHeaderEquals(16, PacketType.SPX, 0, castedReadPacket);
-        assertEquals(29, castedReadPacket.getPlid());
-        assertEquals(26190, castedReadPacket.getSTime());
-        assertEquals(140560, castedReadPacket.getETime());
-        assertEquals(1, castedReadPacket.getSplit());
-        assertEquals(PenaltyValue.NONE, castedReadPacket.getPenalty());
-        assertEquals(2, castedReadPacket.getNumStops());
-        assertEquals(86, castedReadPacket.getFuel200());
+        testInfoPacket(
+                SpxPacket.class,
+                PacketType.SPX,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue()),
+                (castedReadPacket, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getPlid());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), castedReadPacket.getSTime());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), castedReadPacket.getETime());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getSplit());
+                    assertEquals(PenaltyValue.NONE, castedReadPacket.getPenalty());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getNumStops());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getFuel200());
+                }
+        );
     }
 }

@@ -8,32 +8,28 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class IiiPacketTest {
+class IiiPacketTest extends AbstractPacketTest {
     @Test
     void readIiiPacket() {
-        var headerBytes = new byte[] { 4, 12, 0 };
-        var dataBytes = new byte[] { 0, 23, 17, 0, 0, 116, 101, 115, 116, 0, 0, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(13, PacketType.III, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof IiiPacket);
-
-        var castedReadPacket = (IiiPacket) readPacket;
-
-        assertPacketHeaderEquals(16, PacketType.III, 0, castedReadPacket);
-        assertEquals(23, castedReadPacket.getUcid());
-        assertEquals(17, castedReadPacket.getPlid());
-        assertEquals("test", castedReadPacket.getMsg());
+        testInfoPacket(
+                IiiPacket.class,
+                PacketType.III,
+                (builder, valuesProvider) ->
+                        builder.append(0)
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0, 0, 116, 101, 115, 116, 0, 0, 0, 0),
+                (castedReadPacket, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getUcid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getPlid());
+                    assertEquals("test", castedReadPacket.getMsg());
+                }
+        );
     }
 }

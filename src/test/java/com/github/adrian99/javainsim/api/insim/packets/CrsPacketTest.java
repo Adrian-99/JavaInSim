@@ -8,30 +8,22 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class CrsPacketTest {
+class CrsPacketTest extends AbstractPacketTest {
     @Test
     void readCrsPacket() {
-        var headerBytes = new byte[] { 1, 41, 0 };
-        var dataBytes = new byte[] { 5 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(1, PacketType.CRS, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof CrsPacket);
-
-        var castedReadPacket = (CrsPacket) readPacket;
-
-        assertPacketHeaderEquals(4, PacketType.CRS, 0, castedReadPacket);
-        assertEquals(5, castedReadPacket.getPlid());
+        testInfoPacket(
+                CrsPacket.class,
+                PacketType.CRS,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue()),
+                (packet, valuesProvider) ->
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid())
+        );
     }
 }

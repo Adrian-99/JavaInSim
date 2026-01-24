@@ -49,10 +49,11 @@ public class ObhPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates object hit packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public ObhPacket(PacketDataBytes packetDataBytes) {
-        super(24, PacketType.OBH, 0);
+    public ObhPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(24, PacketType.OBH, reqI);
         plid = packetDataBytes.readByte();
         spClose = packetDataBytes.readWord();
         time = packetDataBytes.readWord();

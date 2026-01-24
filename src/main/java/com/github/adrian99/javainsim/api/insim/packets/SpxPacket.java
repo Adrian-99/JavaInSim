@@ -37,10 +37,11 @@ public class SpxPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates split x time packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public SpxPacket(PacketDataBytes packetDataBytes) {
-        super(16, PacketType.SPX, 0);
+    public SpxPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(16, PacketType.SPX, reqI);
         plid = packetDataBytes.readByte();
         sTime = packetDataBytes.readUnsigned();
         eTime = packetDataBytes.readUnsigned();

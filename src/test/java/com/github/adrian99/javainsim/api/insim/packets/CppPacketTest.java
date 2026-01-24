@@ -10,7 +10,7 @@ package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.common.flags.Flags;
 import com.github.adrian99.javainsim.api.common.structures.Vec;
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import com.github.adrian99.javainsim.testutil.AssertionUtils;
 import com.github.adrian99.javainsim.testutil.MockedInSimConnection;
 import org.junit.jupiter.api.Test;
@@ -24,58 +24,73 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 import static com.github.adrian99.javainsim.testutil.AssertionUtils.*;
 
-class CppPacketTest {
+class CppPacketTest extends AbstractPacketTest {
     @Test
     void createCppPacket() {
-        var packet = new CppPacket(
-                new Vec(162581, -15489656, 58934),
-                1605,
-                238,
-                302,
-                29,
-                ViewIdentifier.CUSTOM,
-                105,
-                500,
-                new Flags<>(CppFlag.SHIFTU, CppFlag.SHIFTU_FOLLOW)
+        testInstructionPacket(
+                valuesProvider -> new CppPacket(
+                        new Vec(
+                                valuesProvider.intValue().nextRandomPacketValue(),
+                                valuesProvider.intValue().nextRandomPacketValue(),
+                                valuesProvider.intValue().nextRandomPacketValue()
+                        ),
+                        valuesProvider.wordValue().nextRandomPacketValue(),
+                        valuesProvider.wordValue().nextRandomPacketValue(),
+                        valuesProvider.wordValue().nextRandomPacketValue(),
+                        valuesProvider.byteValue().nextRandomPacketValue(),
+                        ViewIdentifier.CUSTOM,
+                        valuesProvider.floatValue().nextRandomPacketValue(),
+                        valuesProvider.wordValue().nextRandomPacketValue(),
+                        new Flags<>(CppFlag.SHIFTU, CppFlag.SHIFTU_FOLLOW)
+                ),
+                (builder, valuesProvider) ->
+                        builder.append(8, 9, 0, 0)
+                                .append(valuesProvider.intValue().correspondingLfsValue())
+                                .append(valuesProvider.intValue().correspondingLfsValue())
+                                .append(valuesProvider.intValue().correspondingLfsValue())
+                                .append(valuesProvider.wordValue().correspondingLfsValue())
+                                .append(valuesProvider.wordValue().correspondingLfsValue())
+                                .append(valuesProvider.wordValue().correspondingLfsValue())
+                                .append(valuesProvider.byteValue().correspondingLfsValue())
+                                .append(4)
+                                .append(valuesProvider.floatValue().correspondingLfsValue())
+                                .append(valuesProvider.wordValue().correspondingLfsValue())
+                                .append(40, 0)
         );
-        var bytes = packet.getBytes();
-        var expectedBytes = new byte[] {
-                8, 9, 0, 0, 21, 123, 2, 0, -120, -91, 19, -1, 54, -26, 0, 0,
-                69, 6, -18, 0, 46, 1, 29, 4, 0, 0, -46, 66, -12, 1, 40, 0
-        };
-
-        assertArrayEquals(expectedBytes, bytes);
     }
 
     @Test
     void readCppPacket() {
-        var headerBytes = new byte[] { 8, 9, -112 };
-        var dataBytes = new byte[] {
-                0, 98, 123, -40, -1, -78, -43, 121, 0, 86, 70, 1, 0, 26, 61, 69,
-                1, 55, 0, 36, 2, 0, 0, -65, 66, -46, 10, 8, 0
-        };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(29, PacketType.CPP, 144, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertInstanceOf(CppPacket.class, readPacket);
-
-        var castedReadPacket = (CppPacket) readPacket;
-
-        assertPacketHeaderEquals(32, PacketType.CPP, 144, castedReadPacket);
-        assertEquals(-2589854, castedReadPacket.getPos().getX());
-        assertEquals(7984562, castedReadPacket.getPos().getY());
-        assertEquals(83542, castedReadPacket.getPos().getZ());
-        assertEquals(15642, castedReadPacket.getH());
-        assertEquals(325, castedReadPacket.getP());
-        assertEquals(55, castedReadPacket.getR());
-        assertEquals(36, castedReadPacket.getViewPlid());
-        assertEquals(ViewIdentifier.CAM, castedReadPacket.getInGameCam());
-        assertEquals(95.5, castedReadPacket.getFov());
-        assertEquals(2770, castedReadPacket.getTime());
-        assertFlagsEqual(CppFlag.class, Set.of(CppFlag.SHIFTU), castedReadPacket.getFlags());
+        testInfoPacket(
+                CppPacket.class,
+                PacketType.CPP,
+                (builder, valuesProvider) ->
+                        builder.append(0)
+                                .append(valuesProvider.intValue().nextRandomLfsValue())
+                                .append(valuesProvider.intValue().nextRandomLfsValue())
+                                .append(valuesProvider.intValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(2)
+                                .append(valuesProvider.floatValue().nextRandomLfsValue())
+                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(8, 0),
+                (packet, valuesProvider) -> {
+                    assertEquals(valuesProvider.intValue().correspondingPacketValue(), packet.getPos().getX());
+                    assertEquals(valuesProvider.intValue().correspondingPacketValue(), packet.getPos().getY());
+                    assertEquals(valuesProvider.intValue().correspondingPacketValue(), packet.getPos().getZ());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getH());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getP());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getR());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getViewPlid());
+                    assertEquals(ViewIdentifier.CAM, packet.getInGameCam());
+                    assertEquals(valuesProvider.floatValue().correspondingPacketValue(), packet.getFov());
+                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getTime());
+                    assertFlagsEqual(CppFlag.class, Set.of(CppFlag.SHIFTU), packet.getFlags());
+                }
+        );
     }
 
     @Test

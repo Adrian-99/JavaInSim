@@ -28,10 +28,11 @@ public class PflPacket extends AbstractPacket implements InfoPacket {
 
     /**
      * Creates player flags packet. Constructor used only internally.
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public PflPacket(PacketDataBytes packetDataBytes) {
-        super(8, PacketType.PFL, 0);
+    public PflPacket(short reqI, PacketDataBytes packetDataBytes) {
+        super(8, PacketType.PFL, reqI);
         plid = packetDataBytes.readByte();
         flags = new Flags<>(PlayerFlag.class, packetDataBytes.readWord());
         packetDataBytes.skipZeroBytes(2);

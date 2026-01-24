@@ -8,32 +8,28 @@
 
 package com.github.adrian99.javainsim.api.insim.packets;
 
-import com.github.adrian99.javainsim.internal.insim.packets.util.PacketReader;
+import com.github.adrian99.javainsim.testutil.AbstractPacketTest;
 import org.junit.jupiter.api.Test;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static com.github.adrian99.javainsim.testutil.AssertionUtils.assertPacketHeaderEquals;
 
-class TocPacketTest {
+class TocPacketTest extends AbstractPacketTest {
     @Test
     void readTocPacket() {
-        var headerBytes = new byte[] { 2, 31, 0 };
-        var dataBytes = new byte[] { 7, 25, 31, 0, 0 };
-        var packetReader = new PacketReader(headerBytes);
-
-        assertPacketHeaderEquals(5, PacketType.TOC, 0, packetReader);
-
-        var readPacket = packetReader.read(dataBytes);
-
-        assertTrue(readPacket instanceof TocPacket);
-
-        var castedReadPacket = (TocPacket) readPacket;
-
-        assertPacketHeaderEquals(8, PacketType.TOC, 0, castedReadPacket);
-        assertEquals(7, castedReadPacket.getPlid());
-        assertEquals(25, castedReadPacket.getOldUcid());
-        assertEquals(31, castedReadPacket.getNewUcid());
+        testInfoPacket(
+                TocPacket.class,
+                PacketType.TOC,
+                (builder, valuesProvider) ->
+                        builder.append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(valuesProvider.byteValue().nextRandomLfsValue())
+                                .append(0, 0),
+                (castedReadPacket, valuesProvider) -> {
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getPlid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getOldUcid());
+                    assertEquals(valuesProvider.byteValue().correspondingPacketValue(), castedReadPacket.getNewUcid());
+                }
+        );
     }
 }

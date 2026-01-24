@@ -31,10 +31,11 @@ public class IiiPacket extends AbstractPacket implements InfoPacket {
     /**
      * Creates InSim info packet. Constructor used only internally.
      * @param size packet size
+     * @param reqI 0
      * @param packetDataBytes packet data bytes
      */
-    public IiiPacket(short size, PacketDataBytes packetDataBytes) {
-        super(size, PacketType.III, 0);
+    public IiiPacket(short size, short reqI, PacketDataBytes packetDataBytes) {
+        super(size, PacketType.III, reqI);
         packetDataBytes.skipZeroByte();
         ucid = packetDataBytes.readByte();
         plid = packetDataBytes.readByte();
