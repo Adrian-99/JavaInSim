@@ -27,7 +27,7 @@ class SingleTinyPacketRequestBuilderTest {
     @Test
     void asCompletableFuture() throws IOException, ExecutionException, InterruptedException {
         var inSimConnectionMock = new MockedInSimConnection();
-        var packetCompletableFuture = new SingleTinyPacketRequestBuilder<>(inSimConnectionMock, TinySubtypes.GTH)
+        var packetCompletableFuture = new SingleTinyPacketRequestBuilder<>(inSimConnectionMock, TinySubtypes.GTM)
                 .asCompletableFuture();
 
         var requestPacketBytes = inSimConnectionMock.assertAndPopSentPacketBytes();

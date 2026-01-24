@@ -26,8 +26,8 @@ class ConPacketTest extends AbstractPacketTest {
                 ConPacket.class,
                 PacketType.CON,
                 (builder, valuesProvider) ->
-                        builder.append(0, -93, 2)
-                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                        builder.append(0, -93, 2, 0, 0)
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
                                 .append(valuesProvider.byteValue().nextRandomLfsValue())
                                 .append(32, 0)
                                 .append(valuesProvider.charValue().nextRandomLfsValue())
@@ -52,7 +52,7 @@ class ConPacketTest extends AbstractPacketTest {
                                 .append(valuesProvider.shortValue().nextRandomLfsValue()),
                 (packet, valuesProvider) -> {
                     assertEquals(675, packet.getClose());
-                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getTime());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getTime());
                     assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getA().getPlid());
                     AssertionUtils.assertFlagsEqual(CompCarFlag.class, Set.of(CompCarFlag.LAG), packet.getA().getInfo());
                     assertEquals(valuesProvider.charValue().correspondingPacketValue(), packet.getA().getSteer());

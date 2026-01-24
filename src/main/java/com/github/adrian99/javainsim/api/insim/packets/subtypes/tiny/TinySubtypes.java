@@ -56,15 +56,15 @@ public class TinySubtypes {
      */
     public static final TinyRequestingSubtype<StaPacket> SST = new TinyRequestingSubtype<>(7, StaPacket.class, true);
     /**
-     * 8 - info request: get time in hundredths (i.e. {@link SmallSubtypes#RTP RTP} {@link SmallPacket})
+     * 8 - info request: get time in ms (in {@link SmallSubtypes#RTP RTP} {@link SmallPacket})
      */
-    public static final TinyRequestingSubtype<SmallPacket> GTH = new TinyRequestingSubtype<>(8, SmallPacket.class, true);
+    public static final TinyRequestingSubtype<SmallPacket> GTM = new TinyRequestingSubtype<>(8, SmallPacket.class, true);
     /**
      * 9 - info: multi player end
      */
     public static final TinySubtype MPE = new TinySubtype(9);
     /**
-     * 10 - info request: get multiplayer info (i.e. {@link IsmPacket})
+     * 10 - info request: get multiplayer info (in {@link IsmPacket})
      */
     public static final TinyRequestingSubtype<IsmPacket> ISM = new TinyRequestingSubtype<>(10, IsmPacket.class, true);
     /**
@@ -143,4 +143,8 @@ public class TinySubtypes {
      * 29 - info request: send {@link IpbPacket} listing the IP bans
      */
     public static final TinyRequestingSubtype<IpbPacket> IPB = new TinyRequestingSubtype<>(29, IpbPacket.class, true);
+    /**
+     * 30 - info request: send a {@link SmallPacket} {@link SmallSubtypes#LCL LCL} for local car's lights
+     */
+    public static final TinyRequestingSubtype<SmallPacket> LCL = new TinyRequestingSubtype<>(30, SmallPacket.class, true);
 }

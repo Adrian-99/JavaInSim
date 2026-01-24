@@ -33,9 +33,9 @@ public enum PlayerFlag {
      */
     SHIFTER,
     /**
-     * bit 5, value 32: spare
+     * bit 5, value 32: flexible steer
      */
-    RESERVED_32,
+    FLEXIBLE_STEER,
     /**
      * bit 6, value 64: brake help
      */

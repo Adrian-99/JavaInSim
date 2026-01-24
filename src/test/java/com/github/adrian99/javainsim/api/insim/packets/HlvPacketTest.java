@@ -23,8 +23,8 @@ class HlvPacketTest extends AbstractPacketTest {
                 PacketType.HLV,
                 (builder, valuesProvider) ->
                         builder.append(valuesProvider.byteValue().nextRandomLfsValue())
-                                .append(4, 0)
-                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(4, 0, 0, 0)
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
                                 .append(valuesProvider.byteValue().nextRandomLfsValue())
                                 .append(valuesProvider.byteValue().nextRandomLfsValue())
                                 .append(valuesProvider.byteValue().nextRandomLfsValue())
@@ -34,7 +34,7 @@ class HlvPacketTest extends AbstractPacketTest {
                 (packet, valuesProvider) -> {
                     assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid());
                     assertEquals(Hlvc.SPEEDING, packet.getHlvc());
-                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getTime());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getTime());
                     assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getDirection());
                     assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getHeading());
                     assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getSpeed());

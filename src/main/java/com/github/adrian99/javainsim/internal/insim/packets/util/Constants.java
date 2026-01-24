@@ -17,7 +17,7 @@ public class Constants {
     /**
      * InSim version supported by library
      */
-    public static final short INSIM_VERSION = 9;
+    public static final short INSIM_VERSION = 10;
     /**
      * Size (in bytes) of header of each packet
      */
@@ -25,7 +25,7 @@ public class Constants {
     /**
      * Maximum number of player handicaps that can be sent in single {@link PlhPacket}.
      */
-    public static final short PLH_MAX_PLAYERS = 40;
+    public static final short PLH_MAX_PLAYERS = 48;
     /**
      * Maximum number of mods that can be allowed to be used on host
      */
@@ -34,6 +34,10 @@ public class Constants {
      * Maximum number of IP addresses that are not allowed to join a host
      */
     public static final short IPB_MAX_BANS = 120;
+    /**
+     * Maximum number of players in race that can be sent in single {@link ReoPacket}.
+     */
+    public static final short REO_MAX_PLAYERS = 48;
     /**
      * Maximum number of cars that can be sent in single {@link NlpPacket}
      */

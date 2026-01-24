@@ -14,11 +14,9 @@ import com.github.adrian99.javainsim.api.insim.packets.flags.IsiFlag;
 import com.github.adrian99.javainsim.api.common.flags.Flags;
 import com.github.adrian99.javainsim.api.insim.packets.flags.ObhFlag;
 import com.github.adrian99.javainsim.api.insim.packets.structures.CarContOBJ;
-import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
+import com.github.adrian99.javainsim.internal.insim.packets.annotations.*;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Byte;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Short;
-import com.github.adrian99.javainsim.internal.insim.packets.annotations.Structure;
-import com.github.adrian99.javainsim.internal.insim.packets.annotations.Word;
 import com.github.adrian99.javainsim.internal.insim.packets.base.InfoPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
 import com.github.adrian99.javainsim.internal.common.util.PacketDataBytes;
@@ -32,8 +30,8 @@ public class ObhPacket extends AbstractPacket implements InfoPacket {
     private final short plid;
     @Word
     private final int spClose;
-    @Word
-    private final int time;
+    @Unsigned
+    private final long time;
     @Structure
     private final CarContOBJ c;
     @Short
@@ -53,10 +51,11 @@ public class ObhPacket extends AbstractPacket implements InfoPacket {
      * @param packetDataBytes packet data bytes
      */
     public ObhPacket(short reqI, PacketDataBytes packetDataBytes) {
-        super(24, PacketType.OBH, reqI);
+        super(28, PacketType.OBH, reqI);
         plid = packetDataBytes.readByte();
         spClose = packetDataBytes.readWord();
-        time = packetDataBytes.readWord();
+        packetDataBytes.skipZeroBytes(2); // spW
+        time = packetDataBytes.readUnsigned();
         c = new CarContOBJ(packetDataBytes);
         x = packetDataBytes.readShort();
         y = packetDataBytes.readShort();
@@ -81,9 +80,9 @@ public class ObhPacket extends AbstractPacket implements InfoPacket {
     }
 
     /**
-     * @return looping time stamp (hundredths - time since reset - like {@link TinySubtypes#GTH Tiny GTH})
+     * @return time stamp (ms)
      */
-    public int getTime() {
+    public long getTime() {
         return time;
     }
 

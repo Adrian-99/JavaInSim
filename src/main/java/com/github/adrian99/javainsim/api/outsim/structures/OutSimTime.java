@@ -30,7 +30,7 @@ public class OutSimTime {
     }
 
     /**
-     * @return time in milliseconds (to check order)
+     * @return time in ms (to check order)
      */
     public long getTime() {
         return time;

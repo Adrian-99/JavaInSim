@@ -67,7 +67,7 @@ public class SmallPacket extends AbstractPacket implements InstructionPacket, Re
     /**
      * Creates small packet. Constructor used only internally.
      * @param reqI 0 unless this is a reply to an {@link TinySubtypes#ALC Tiny ALC}
-     *             or {@link TinySubtypes#GTH Tiny GTH} request
+     *             or {@link TinySubtypes#GTM Tiny GTM} request
      * @param packetDataBytes packet data bytes
      * @throws PacketValidationException if validation of any field in packet fails
      */

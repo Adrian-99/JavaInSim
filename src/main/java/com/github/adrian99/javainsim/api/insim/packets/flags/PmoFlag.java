@@ -17,24 +17,7 @@ import com.github.adrian99.javainsim.api.insim.packets.enums.PmoAction;
 public enum PmoFlag {
     /**
      * bit 0, value 1: If this flag is set in a {@link PmoAction#LOADING_FILE} packet, LFS has reached the end of
-     * a layout file which it is loading. The added objects will then be optimised.<br>
-     *
-     * Optimised in this case means that static vertex buffers will be created for all
-     * objects, to greatly improve the frame rate. The problem with this is that when
-     * there are many objects loaded, optimisation causes a significant glitch which can
-     * be long enough to cause a driver who is cornering to lose control and crash.<br>
-     *
-     * This flag can also be set in an {@link AxmPacket} with {@link PmoAction#ADD_OBJECTS}.
-     * This causes all objects to be optimised. It is important not to set this flag
-     * in every packet you send to add objects, or you will cause severe glitches on the
-     * clients computers. It is ok to have some objects on the track which are not
-     * optimised. So if you have a few objects that are being removed and added
-     * occasionally, the best advice is not to request optimisation at all. Only
-     * request optimisation (by setting this flag) if you have added so many objects
-     * that it is needed to improve the frame rate.<br>
-     *
-     * NOTE 1) LFS makes sure that all objects are optimised when the race restarts.<br>
-     * NOTE 2) In the 'more' section of free view there is info about optimised objects.<br>
+     * a layout file which it is loading.<br>
      *
      * If you are using InSim to send many packets of objects (for example loading an
      * entire layout through InSim) then you must take care of the bandwidth and buffer

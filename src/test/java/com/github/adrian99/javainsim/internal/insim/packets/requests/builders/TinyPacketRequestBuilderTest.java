@@ -29,7 +29,7 @@ class TinyPacketRequestBuilderTest {
         var receivedSmallPacketsCount = new AtomicInteger();
         var inSimConnectionMock = new MockedInSimConnection();
 
-        new TinyPacketRequestBuilder<>(inSimConnectionMock, TinySubtypes.GTH)
+        new TinyPacketRequestBuilder<>(inSimConnectionMock, TinySubtypes.GTM)
                 .listen((connection, packet) -> {
                     assertEquals(inSimConnectionMock, connection);
                     assertEquals(8, packet.getSize());

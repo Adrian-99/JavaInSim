@@ -28,7 +28,8 @@ class ObhPacketTest extends AbstractPacketTest {
                 (builder, valuesProvider) ->
                         builder.append(valuesProvider.byteValue().nextRandomLfsValue())
                                 .append(valuesProvider.wordValue().nextRandomLfsValue())
-                                .append(valuesProvider.wordValue().nextRandomLfsValue())
+                                .append(0, 0)
+                                .append(valuesProvider.unsignedValue().nextRandomLfsValue())
                                 .append(valuesProvider.byteValue().nextRandomLfsValue())
                                 .append(valuesProvider.byteValue().nextRandomLfsValue())
                                 .append(valuesProvider.byteValue().nextRandomLfsValue())
@@ -42,7 +43,7 @@ class ObhPacketTest extends AbstractPacketTest {
                 (packet, valuesProvider) -> {
                     assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getPlid());
                     assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getClose());
-                    assertEquals(valuesProvider.wordValue().correspondingPacketValue(), packet.getTime());
+                    assertEquals(valuesProvider.unsignedValue().correspondingPacketValue(), packet.getTime());
                     assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getDirection());
                     assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getHeading());
                     assertEquals(valuesProvider.byteValue().correspondingPacketValue(), packet.getC().getSpeed());

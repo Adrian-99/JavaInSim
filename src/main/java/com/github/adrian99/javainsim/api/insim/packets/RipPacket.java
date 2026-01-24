@@ -30,7 +30,7 @@ import com.github.adrian99.javainsim.internal.insim.packets.base.RequestablePack
 
 /**
  *  Replay Information Packet. You can load a replay or set the position in a replay
- *  with this packet. Replay positions and lengths are specified in hundredths of a second.
+ *  with this packet. Replay positions and lengths are specified in ms.
  *  LFS will reply with another {@link RipPacket} when the request is completed.
  */
 public class RipPacket extends AbstractPacket implements InstructionPacket, RequestablePacket {

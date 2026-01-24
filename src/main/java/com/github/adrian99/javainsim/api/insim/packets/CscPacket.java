@@ -62,7 +62,7 @@ public class CscPacket extends AbstractPacket implements InfoPacket {
     }
 
     /**
-     * @return hundredths of a second since start (as in {@link SmallSubtypes#RTP Small RTP})
+     * @return ms since start (as in {@link SmallSubtypes#RTP Small RTP})
      */
     public long getTime() {
         return time;

@@ -42,7 +42,7 @@ class ReoPacketTest extends AbstractPacketTest {
                         valuesProvider.byteValue().nextRandomPacketValue()
                 )),
                 (builder, valuesProvider) ->
-                        builder.append(11, 36, 0, 16)
+                        builder.append(13, 36, 0, 16)
                                 .append(valuesProvider.byteValue().correspondingLfsValue())
                                 .append(valuesProvider.byteValue().correspondingLfsValue())
                                 .append(valuesProvider.byteValue().correspondingLfsValue())
@@ -60,6 +60,7 @@ class ReoPacketTest extends AbstractPacketTest {
                                 .append(valuesProvider.byteValue().correspondingLfsValue())
                                 .append(valuesProvider.byteValue().correspondingLfsValue())
                                 .append(0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
                                         0, 0, 0, 0, 0, 0, 0, 0,
                                         0, 0, 0, 0, 0, 0, 0, 0)
         );
@@ -96,6 +97,7 @@ class ReoPacketTest extends AbstractPacketTest {
                                 .append(valuesProvider.byteValue().nextRandomLfsValue())
                                 .append(valuesProvider.byteValue().nextRandomLfsValue())
                                 .append(0, 0, 0, 0, 0, 0, 0, 0,
+                                        0, 0, 0, 0, 0, 0, 0, 0,
                                         0, 0, 0, 0, 0, 0, 0, 0,
                                         0),
                 (packet, valuesProvider) -> {

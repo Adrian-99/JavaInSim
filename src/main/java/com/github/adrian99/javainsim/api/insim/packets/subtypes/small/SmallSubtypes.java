@@ -10,6 +10,8 @@ package com.github.adrian99.javainsim.api.insim.packets.subtypes.small;
 
 import com.github.adrian99.javainsim.api.insim.packets.AiiPacket;
 import com.github.adrian99.javainsim.api.insim.packets.SmallPacket;
+import com.github.adrian99.javainsim.api.insim.packets.TinyPacket;
+import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,15 +42,15 @@ public class SmallSubtypes {
      */
     public static final SmallSubtype VTA = new SmallSubtype(3);
     /**
-     * 4 - instruction: time stop
+     * 4 - instruction: time stop [NOTE - CURRENTLY UNAVAILABLE]
      */
     public static final SmallSubtype TMS = new SmallSubtype(4);
     /**
-     * 5 - instruction: time step
+     * 5 - instruction: time step [NOTE - CURRENTLY UNAVAILABLE]
      */
     public static final SmallSubtype STP = new SmallSubtype(5);
     /**
-     * 6 - info: race time packet (reply to GTH)
+     * 6 - info: race time packet (reply to {@link TinyPacket} {@link TinySubtypes#GTM GTM})
      */
     public static final SmallSubtype RTP = new SmallSubtype(6);
     /**
@@ -56,7 +58,7 @@ public class SmallSubtypes {
      */
     public static final SmallSubtype NLI = new SmallSubtype(7);
     /**
-     * 8 - both ways: set or get allowed cars (TINY_ALC)
+     * 8 - both ways: set or get allowed cars (reply to {@link TinyPacket} {@link TinySubtypes#ALC ALC})
      */
     public static final SmallSubtype ALC = new SmallSubtype(8);
     /**
@@ -64,7 +66,7 @@ public class SmallSubtypes {
      */
     public static final SmallSubtype LCS = new SmallSubtype(9);
     /**
-     * 10 - instruction: set local car lights
+     * 10 - both ways: set or get local car lights (reply to {@link TinyPacket} {@link TinySubtypes#LCL LCL})
      */
     public static final SmallSubtype LCL = new SmallSubtype(10);
     /**

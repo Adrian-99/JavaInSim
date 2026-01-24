@@ -39,7 +39,7 @@ import com.github.adrian99.javainsim.internal.insim.packets.util.PacketValidator
  * If {@link CppFlag#SHIFTU_FOLLOW} is set, it's a following camera, so the position is relative to
  * the selected car  Otherwise, the position is absolute, as used in normal free view mode.<br>
  * The {@link #time} value in the packet is used for camera smoothing. A zero {@link #time} means instant
- * positioning. Any other value (milliseconds) will cause the camera to move smoothly to
+ * positioning. Any other value (ms) will cause the camera to move smoothly to
  * the requested position in that time. This is most useful in free view camera modes or
  * for smooth changes of internal view when using the {@link CppFlag#VIEW_OVERRIDE} flag.<br>
  * NOTE: You can use frequently updated camera positions with a longer {@link #time} value than

@@ -32,7 +32,7 @@ public class SmallPacketRequestBuilder {
      * @return packet request builder
      */
     public SingleTinyPacketRequestBuilder<SmallPacket> forCurrentTime() {
-        return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.GTH);
+        return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.GTM);
     }
 
     /**
@@ -41,5 +41,13 @@ public class SmallPacketRequestBuilder {
      */
     public SingleTinyPacketRequestBuilder<SmallPacket> forAllowedCars() {
         return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.ALC);
+    }
+
+    /**
+     * Option to choose if packet should contain the local car's lights
+     * @return packet request builder
+     */
+    public SingleTinyPacketRequestBuilder<SmallPacket> forLocalCarLights() {
+        return new SingleTinyPacketRequestBuilder<>(inSimConnection, TinySubtypes.LCL);
     }
 }

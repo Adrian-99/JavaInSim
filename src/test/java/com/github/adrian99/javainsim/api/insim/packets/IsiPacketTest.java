@@ -28,7 +28,7 @@ class IsiPacketTest extends AbstractPacketTest {
                 (builder, valuesProvider) ->
                         builder.append(11, 1, 1, 0)
                                 .append(valuesProvider.wordValue().correspondingLfsValue())
-                                .append(44, 2, 9, 33)
+                                .append(44, 2, 10, 33)
                                 .append(valuesProvider.wordValue().correspondingLfsValue())
                                 .append(97, 100, 109, 105, 110, 49, 50, 51,
                                         0, 0, 0, 0, 0, 0, 0, 0,

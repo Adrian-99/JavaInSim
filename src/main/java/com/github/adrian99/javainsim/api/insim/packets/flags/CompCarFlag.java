@@ -24,6 +24,10 @@ public enum CompCarFlag implements FlagWithCustomValue {
      */
     YELLOW(2),
     /**
+     * bit 2, value 4: this car is outside the path
+     */
+    OOB(4),
+    /**
      * bit 5, value 32: this car is lagging (missing or delayed position packets)
      */
     LAG(32),

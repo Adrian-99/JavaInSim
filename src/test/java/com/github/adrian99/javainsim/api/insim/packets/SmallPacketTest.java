@@ -165,4 +165,16 @@ class SmallPacketTest extends AbstractPacketTest {
         var expectedRequestPacketBytes = new byte[] { 1, 3, 0, 8 };
         AssertionUtils.assertRequestPacketBytesEqual(expectedRequestPacketBytes, inSimConnectionMock.assertAndPopSentPacketBytes());
     }
+
+    @Test
+    void requestSmallPacketForLocalCarLights() throws IOException {
+        var inSimConnectionMock = new MockedInSimConnection();
+
+        SmallPacket.request(inSimConnectionMock)
+                .forLocalCarLights()
+                .listen(((inSimConnection, packet) -> {}));
+
+        var expectedRequestPacketBytes = new byte[] { 1, 3, 0, 30 };
+        AssertionUtils.assertRequestPacketBytesEqual(expectedRequestPacketBytes, inSimConnectionMock.assertAndPopSentPacketBytes());
+    }
 }

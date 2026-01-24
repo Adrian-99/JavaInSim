@@ -18,6 +18,7 @@ import com.github.adrian99.javainsim.internal.insim.packets.annotations.Byte;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.InstructionPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.requests.builders.SingleTinyPacketRequestBuilder;
+import com.github.adrian99.javainsim.internal.insim.packets.util.Constants;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketBuilder;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketUtils;
 import com.github.adrian99.javainsim.internal.insim.packets.util.PacketValidator;
@@ -39,7 +40,7 @@ import java.util.List;
  */
 public class ReoPacket extends AbstractPacket implements InstructionPacket, RequestablePacket {
     @Byte
-    @Array(length = 40, dynamicLength = true)
+    @Array(length = Constants.REO_MAX_PLAYERS, dynamicLength = true)
     private final List<Short> plid;
 
     /**
@@ -48,10 +49,10 @@ public class ReoPacket extends AbstractPacket implements InstructionPacket, Requ
      * @param packetDataBytes packet data bytes
      */
     public ReoPacket(short reqI, PacketDataBytes packetDataBytes) {
-        super(44, PacketType.REO, reqI);
+        super(52, PacketType.REO, reqI);
         final var numP = packetDataBytes.readByte();
         plid = PacketUtils.toList(packetDataBytes.readByteArray(numP));
-        packetDataBytes.skipZeroBytes(40 - numP);
+        packetDataBytes.skipZeroBytes(Constants.REO_MAX_PLAYERS - numP);
     }
 
     /**
@@ -59,7 +60,7 @@ public class ReoPacket extends AbstractPacket implements InstructionPacket, Requ
      * @param plid all PLIDs in new order
      */
     public ReoPacket(List<Integer> plid) {
-        super(44, PacketType.REO, 0);
+        super(52, PacketType.REO, 0);
         this.plid = plid.stream().map(Integer::shortValue).toList();
         PacketValidator.validate(this);
     }
@@ -68,7 +69,7 @@ public class ReoPacket extends AbstractPacket implements InstructionPacket, Requ
     public byte[] getBytes() {
         return new PacketBuilder(size, type, reqI)
                 .writeByte(plid.size())
-                .writeByteArray(plid, 40)
+                .writeByteArray(plid, Constants.REO_MAX_PLAYERS)
                 .getBytes();
     }
 

@@ -16,7 +16,7 @@ class TinySubtypeTest {
     @Test
     void shouldReturnFoundSubtype() {
         assertEquals(
-                TinySubtypes.GTH,
+                TinySubtypes.GTM,
                 TinySubtype.fromOrdinal(8)
         );
     }

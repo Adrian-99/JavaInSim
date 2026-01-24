@@ -9,11 +9,11 @@
 package com.github.adrian99.javainsim.api.insim.packets;
 
 import com.github.adrian99.javainsim.api.insim.packets.flags.IsiFlag;
-import com.github.adrian99.javainsim.api.insim.packets.subtypes.tiny.TinySubtypes;
 import com.github.adrian99.javainsim.internal.common.util.PacketDataBytes;
 import com.github.adrian99.javainsim.api.insim.packets.enums.PacketType;
 import com.github.adrian99.javainsim.api.insim.packets.structures.CarContact;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Structure;
+import com.github.adrian99.javainsim.internal.insim.packets.annotations.Unsigned;
 import com.github.adrian99.javainsim.internal.insim.packets.annotations.Word;
 import com.github.adrian99.javainsim.internal.insim.packets.base.InfoPacket;
 import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
@@ -25,8 +25,8 @@ import com.github.adrian99.javainsim.internal.insim.packets.base.AbstractPacket;
 public class ConPacket extends AbstractPacket implements InfoPacket {
     @Word
     private final int spClose;
-    @Word
-    private final int time;
+    @Unsigned
+    private final long time;
     @Structure
     private final CarContact a;
     @Structure
@@ -38,10 +38,11 @@ public class ConPacket extends AbstractPacket implements InfoPacket {
      * @param packetDataBytes packet data bytes
      */
     public ConPacket(short reqI, PacketDataBytes packetDataBytes) {
-        super(40, PacketType.CON, reqI);
+        super(44, PacketType.CON, reqI);
         packetDataBytes.skipZeroByte();
         spClose = packetDataBytes.readWord();
-        time = packetDataBytes.readWord();
+        packetDataBytes.skipZeroBytes(2); // spW
+        time = packetDataBytes.readUnsigned();
         a = new CarContact(packetDataBytes);
         b = new CarContact(packetDataBytes);
     }
@@ -54,9 +55,9 @@ public class ConPacket extends AbstractPacket implements InfoPacket {
     }
 
     /**
-     * @return looping time stamp (hundredths - time since reset - like {@link TinySubtypes#GTH Tiny GTH})
+     * @return time stamp
      */
-    public int getTime() {
+    public long getTime() {
         return time;
     }
 
